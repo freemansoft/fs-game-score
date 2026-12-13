@@ -13,6 +13,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      # windows-2025 runner images from 20261207 no longer ship `unzip`, which
+      # subosito/flutter-action needs to unpack the SDK.
+      # See https://github.com/subosito/flutter-action/issues/408
+      - name: Install unzip
+        run: choco install unzip -y
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
