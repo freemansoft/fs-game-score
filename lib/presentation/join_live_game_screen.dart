@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/provider/game_sync_spectator_provider.dart';
@@ -10,6 +9,7 @@ import 'package:fs_score_card/sync/game_sync_log.dart';
 import 'package:fs_score_card/sync/game_sync_platform.dart';
 import 'package:fs_score_card/sync/game_sync_qr.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Browse LAN hosts, scan QR, or paste a connection URL to join as spectator.

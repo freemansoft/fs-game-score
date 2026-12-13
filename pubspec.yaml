@@ -32,7 +32,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 2.1.0+269
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -44,9 +44,10 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   bonsoir: ^7.1.0
-  cupertino_icons: ^1.0.8
-  data_table_2: ^2.8.0
-  flex_color_scheme: ^8.4.0
+  cupertino_icons: ^2.0.0
+  cupertino_ui: ^1.1.8
+  data_table_2: ^3.0.0
+  flex_color_scheme: ^9.0.0
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -55,6 +56,7 @@ dependencies:
   go_router: ^18.0.1
   hooks_riverpod: ^3.1.0
   intl: any
+  material_ui: ^1.13.0
   mobile_scanner: ^7.2.0
   package_info_plus: ^10.1.0
   qr_flutter: ^4.1.0
@@ -67,19 +69,14 @@ dependencies:
   web_socket_channel: ^3.0.3
 
 dev_dependencies:
-  # In-editor lint for hardcoded a11y labels (localize_semantic_labels).
-  # Enabled via analyzer plugins in analysis_options.yaml.
-  custom_lint: ^0.8.1
   flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
-  fs_score_lints:
-    path: tools/fs_score_lints
   integration_test:
     sdk: flutter
   msix: ^3.16.12
   # Use Very Good Ventures' analysis package for stronger opinionated rules.
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

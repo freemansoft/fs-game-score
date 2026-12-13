@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/provider/game_sync_host_provider.dart';
 import 'package:fs_score_card/provider/players_provider.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A button that, when pressed, will retain the current game configuration and
 /// reset the game to its initial state.

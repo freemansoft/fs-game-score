@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/model/phases.dart';
 import 'package:fs_score_card/presentation/player_game/player_name_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A modal dialog for editing a player's name and viewing their phases
 class PlayerGameModal extends StatelessWidget {

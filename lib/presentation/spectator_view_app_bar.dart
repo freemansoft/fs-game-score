@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/presentation/live_view_disconnect_control.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SpectatorViewAppBar extends ConsumerWidget
     implements PreferredSizeWidget {

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/main.dart'; // For appVersion
+import 'package:material_ui/material_ui.dart';
 
 class AboutButton extends StatelessWidget {
   const new({super.key});

@@ -35,15 +35,22 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          flutter-version: 3.47.4 # should sync with fvm version
+          flutter-version: 3.50.3 # should sync with fvm version
           cache: true
       - run: flutter --version
 
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      # Also reports the fs_score_lints plugin rules (localize_semantic_labels).
       - name: Analyze
         run: flutter analyze
 
-      - name: Custom lints (localize_semantic_labels)
-        run: dart run custom_lint
+      # The lint plugin package is excluded from the app's analysis, so
+      # analyze and test it on its own.
+      - name: Analyze and test lint plugin (tools/fs_score_lints)
+        working-directory: tools/fs_score_lints
+        run: |
+          dart pub get
+          dart analyze
+          dart test

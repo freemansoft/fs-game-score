@@ -1,8 +1,7 @@
 {
   "java.configuration.updateBuildConfiguration": "interactive",
-  "dart.flutterSdkPath": ".fvm/versions/3.47.4",
+  "dart.flutterSdkPath": ".fvm/versions/3.50.3",
   "files.eol": "\n",
-
   "[markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true

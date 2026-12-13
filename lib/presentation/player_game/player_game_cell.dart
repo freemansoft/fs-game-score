@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A widget that displays a player's name and total score
 ///

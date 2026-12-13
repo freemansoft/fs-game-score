@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/model/french_driving_round_attributes.dart';
 import 'package:fs_score_card/model/score_filters.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FrenchDrivingRoundPanel extends StatefulWidget {
   const new({super.key, required this.attributes, required this.onChanged});

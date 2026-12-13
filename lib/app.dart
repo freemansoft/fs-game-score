@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/presentation/app_theme.dart';
 import 'package:fs_score_card/provider/prefs_provider.dart';
 import 'package:fs_score_card/router/app_router.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// [GoRouter] for the app, created from prefs at startup.
 ///
@@ -29,12 +28,7 @@ class Phase10App extends ConsumerWidget {
       showSemanticsDebugger: false, // shows outlines for the semantics tree
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [
         Locale('en'), // English
         Locale('es'), // Spanish

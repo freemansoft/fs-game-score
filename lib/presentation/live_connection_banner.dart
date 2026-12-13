@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/sync/game_sync_connection_label.dart';
 import 'package:fs_score_card/sync/game_sync_transport.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Connection status banner for the live spectator score table.
 class LiveConnectionBanner extends StatelessWidget {

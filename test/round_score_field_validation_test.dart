@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/model/score_filters.dart';
 import 'package:fs_score_card/presentation/player_round/round_score_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('RoundScoreField Score Filter Validation Tests', () {
@@ -13,12 +12,7 @@ void main() {
 
     Widget createTestWidget({String scoreFilter = '', int? initialScore}) {
       return MaterialApp(
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [
           Locale('en'), // English
         ],
@@ -285,12 +279,7 @@ void main() {
         int? initialScore,
       }) {
         return MaterialApp(
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: const [Locale('en')],
           home: Scaffold(
             body: RoundScoreField(
