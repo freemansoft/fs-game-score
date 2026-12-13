@@ -12,6 +12,7 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 ///
 /// Canonical rule: .claude/skills/fs-game-score-flutter-patterns/SKILL.md.
 class LocalizeSemanticLabels extends DartLintRule {
+  /// Creates the `localize_semantic_labels` rule.
   const new() : super(code: _code);
 
   static const _code = LintCode(

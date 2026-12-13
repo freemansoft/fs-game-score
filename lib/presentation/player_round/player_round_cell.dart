@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/model/bid_tricks_round_attributes.dart';
 import 'package:fs_score_card/model/french_driving_round_attributes.dart';
 import 'package:fs_score_card/model/game.dart';
 import 'package:fs_score_card/presentation/player_round/player_round_modal.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PlayerRoundCell extends StatelessWidget {
   new({

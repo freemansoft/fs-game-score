@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/model/french_driving_round_attributes.dart';
 import 'package:fs_score_card/presentation/player_round/french_driving_round_panel.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Widget buildTestableWidget(
@@ -13,12 +12,7 @@ void main() {
     return MediaQuery(
       data: MediaQueryData(size: size),
       child: MaterialApp(
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en')],
         home: Scaffold(
           body: FrenchDrivingRoundPanel(

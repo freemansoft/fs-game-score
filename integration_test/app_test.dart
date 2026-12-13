@@ -2,7 +2,6 @@
 // ignore_for_file: avoid_redundant_argument_values
 
 import 'package:data_table_2/data_table_2.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fs_score_card/app.dart';
@@ -19,6 +18,7 @@ import 'package:fs_score_card/presentation/share_game_control.dart';
 import 'package:fs_score_card/presentation/splash_screen.dart';
 import 'package:fs_score_card/provider/game_provider.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_test_helpers.dart';
 

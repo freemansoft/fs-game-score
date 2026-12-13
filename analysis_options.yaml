@@ -12,7 +12,7 @@ analyzer:
     # Prototype: fs_score_lints custom rules (localize_semantic_labels).
     - custom_lint
   errors:
-    # Dart 3.13 warns that custom_lint uses the legacy analyzer plugin API.
+    # Dart 3.13+ warns that custom_lint uses the legacy analyzer plugin API.
     # custom_lint has no release on the new plugin system yet; silence until it does.
     analysis_options_deprecated_plugins: ignore
     # key: on widget is not named but is usually first by convention

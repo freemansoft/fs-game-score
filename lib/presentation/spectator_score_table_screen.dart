@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/presentation/live_connection_banner.dart';
@@ -6,6 +5,7 @@ import 'package:fs_score_card/presentation/score_table.dart';
 import 'package:fs_score_card/presentation/spectator_view_app_bar.dart';
 import 'package:fs_score_card/provider/game_sync_spectator_provider.dart';
 import 'package:fs_score_card/sync/game_sync_transport.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Read-only score table fed by [gameSyncSpectatorProvider].
 class SpectatorScoreTableScreen extends ConsumerWidget {

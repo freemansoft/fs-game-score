@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
@@ -8,6 +6,7 @@ import 'package:fs_score_card/presentation/score_table.dart';
 import 'package:fs_score_card/provider/game_provider.dart';
 import 'package:fs_score_card/provider/players_provider.dart';
 import 'package:fs_score_card/provider/prefs_provider.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -36,12 +35,7 @@ void main() {
     return UncontrolledProviderScope(
       container: container,
       child: const MaterialApp(
-        localizationsDelegates: [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en')],
         home: Scaffold(
           body: SizedBox(width: 900, height: 600, child: ScoreTable()),

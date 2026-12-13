@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/model/bid_tricks_round_attributes.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Round editor for bid/tricks trick-taking games (Oh Hell, Wizard).
 ///

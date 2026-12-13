@@ -1,5 +1,4 @@
 import 'package:data_table_2/data_table_2.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/model/game.dart';
@@ -10,6 +9,7 @@ import 'package:fs_score_card/presentation/player_round/player_round_cell.dart';
 import 'package:fs_score_card/provider/game_provider.dart';
 import 'package:fs_score_card/provider/game_sync_spectator_provider.dart';
 import 'package:fs_score_card/provider/players_provider.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ScoreTable extends ConsumerStatefulWidget {
   const new({super.key, this.readOnly = false});
@@ -75,7 +75,6 @@ class _ScoreTableState extends ConsumerState<ScoreTable> {
         border: TableBorder.all(
           color: Theme.of(context).colorScheme.outline.withAlpha(100),
           // ignored for developer clarity
-          // ignore: avoid_redundant_argument_values
           width: 1,
         ),
 

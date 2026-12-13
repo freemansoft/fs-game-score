@@ -1,14 +1,14 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The [AppTheme] defines light and dark themes for the app.
 ///
-/// Theme setup for FlexColorScheme package v8.
+/// Theme setup for FlexColorScheme package v9.
 /// Use same major flex_color_scheme package version. If you use a
 /// lower minor version, some properties may not be supported.
 /// In that case, remove them after copying this theme to your
-/// app or upgrade the package to version 8.4.0.
+/// app or upgrade the package to version 9.0.0.
 ///
 /// Use it in a [MaterialApp] like this:
 ///

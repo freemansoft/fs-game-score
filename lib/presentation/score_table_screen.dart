@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fs_score_card/presentation/in_game_app_bar.dart';
 import 'package:fs_score_card/presentation/score_table.dart';
 import 'package:fs_score_card/provider/game_sync_host_provider.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ScoreTableScreen extends ConsumerStatefulWidget {
   const new({super.key});

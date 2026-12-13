@@ -1,10 +1,10 @@
 // We have to use -1 for the None value because onSelected is only called if there is a value
 // This ensures that selecting 'No Phase' triggers the onSelected callback
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
 import 'package:fs_score_card/provider/game_provider.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RoundPhaseDropdown extends ConsumerStatefulWidget {
   const new({
