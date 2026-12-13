@@ -12,20 +12,29 @@ The app works best for **round-based games where a single person keeps score**. 
 
 Today's scoring engine is a generic **per-round, per-player integer accumulator**:
 
-- Fixed grid of **2–8 players × 1–20 rounds**, chosen up front on the splash screen.
-- Four modes selected by one enum, `GameMode.standard | phase10 | frenchDriving | skyjo` (`lib/model/game.dart`). Mode behaviour is derived from getters on `GameConfiguration` (`numPhases`, `allowNegativeScores`, `enablePhases`) rather than per-mode classes.
-- Three optional extension points bolted onto `Player`:
+- Fixed grid of **2–8 players × 1–20 rounds**, chosen up front on the splash screen (a mode may narrow the round choices — Golf offers only 9 or 18).
+- Twelve modes selected by one enum, `GameMode` (`standard`, `phase10`, `frenchDriving`, `skyjo`, `golf`, `hearts`, `rummy`, `uno`, `farkle`, `rummikub`, `ohHell`, `wizard`), declared in `lib/model/game_rules.dart`. Each mode's behaviour lives in one immutable `GameRules` descriptor returned by `rulesFor(GameMode)`; `GameConfiguration` getters are thin facades over it.
+- Four optional extension points on `Player`:
   - a per-round **extra attribute** — `Phases` (`lib/model/phases.dart`);
   - per-round **lock flags** — `RoundStates` (`lib/model/round_states.dart`);
-  - a bespoke **calculated score** — `FrenchDrivingRoundAttributes.calculateScore()` (`lib/model/french_driving_round_attributes.dart`).
+  - a **calculated score** from French Driving attributes — `FrenchDrivingRoundAttributes` (`lib/model/french_driving_round_attributes.dart`);
+  - a **calculated score** from bid + tricks taken — `BidTricksRoundAttributes` (`lib/model/bid_tricks_round_attributes.dart`).
 - Input validation via `lib/model/score_filters.dart` (`none`, `endsWith0or5`, `signedDigits`).
-- One "reached the target" highlight: when `endGameScore > 0`, a player whose total crosses it is shown bold (`lib/presentation/player_game/player_game_cell.dart`).
+- Two standings signals on the score table:
+  - the "reached the target" style: when `endGameScore > 0`, a player whose total crosses it is shown bold + italic, in every mode (`lib/presentation/player_game/player_game_cell.dart`);
+  - a **leader marker** in low-score-wins modes, from `Players.leaderIndices(WinDirection)` (`lib/model/players.dart`, `lib/presentation/score_table.dart`).
 
-**Not modeled today:** winner / low-score detection, teams or partnerships, bidding and tricks, dealer rotation, score multipliers, a dynamic (unbounded) round count, and any **board layout other than the sequential round grid** (for example fixed named categories that are each filled once, as in Yahtzee). These gaps are what the tiers below fill.
+**Not modeled today:** teams or partnerships, bags / sandbag penalties, dealer rotation, score multipliers, subtractive or par scoring, a dynamic (unbounded) round count, a game-over state, and any **board layout other than the sequential round grid** (for example fixed named categories that are each filled once, as in Yahtzee). These gaps are what the remaining tiers below fill.
 
-The two reusable precedents worth reusing when building new modes are the **calculated round editor** (`lib/presentation/player_round/french_driving_round_panel.dart`) and the **per-round dropdown attribute** (`round_phase_dropdown.dart`), both wired through the splash mode picker (`lib/presentation/splash_screen.dart`, `_buildGameModeField`).
+Three reusable precedents are worth copying when building new modes: the **calculated round editors** (`lib/presentation/player_round/french_driving_round_panel.dart` and `bid_tricks_round_panel.dart`) and the **per-round dropdown attribute** (`round_phase_dropdown.dart`), all wired through the splash mode picker (`lib/presentation/splash_screen.dart`, `_buildGameModeField`).
 
 ## Priority tiers
+
+### Open defects (fix before new tiers)
+
+A defect in a mode that already ships outranks any new game, so these come first.
+
+- **D1 — a bid 0 / tricks 0 round is not recorded** (Oh Hell, Wizard; Tier 1A). The bid and tricks fields default to `0`, and `TextField.onChanged` only fires on a change, so confirming `0`/`0` writes no score and the cell stays empty instead of scoring a made zero-bid (Oh Hell 10, Wizard 20). The in-app note `bidTricksZeroBidNote` explains the limitation to players in the meantime. The fix is to write the calculated round score whenever the editor confirms a calculated round, which first needs a decision on how a round that was opened but left untouched should count.
 
 ### Phase 0 — generic rules abstraction (foundation)
 
@@ -35,46 +44,47 @@ Before this phase, per-mode behaviour was hard-coded as `switch` / `if` on the `
 
 Phase 0 replaced the per-mode `switch` with a **config-driven rules abstraction** so later tiers add data, not scattered conditionals. The behaviours formerly derived ad hoc on `GameConfiguration` (`numPhases`, `allowNegativeScores`, `enablePhases`) and per-mode UI selection now live in a single **rules descriptor** per mode that declares:
 
-- the per-round **input shape** (`RoundInput.typedScore` / `calculatedFrenchDriving`) and its suggested validation filter;
-- **aggregation** (`ScoreAggregation.sumPerPlayer` today; later per-team roll-up, subtractive) and **win direction** (`WinDirection.highestWins` today; `lowestWins` shipped in Tier 2 for Golf/Hearts) — kept as separate fields because they compose independently;
-- the **end / win condition** (`EndCondition.reachTargetHighlight` today; loser-threshold and winner detection later);
-- whether phases are collected and the suggested end-game target.
+- the per-round **input shape** (`RoundInput`: `typedScore`, `calculatedFrenchDriving`, and — since Tier 1A — `calculatedOhHell` / `calculatedWizard`) and its suggested validation filter;
+- **aggregation** (`ScoreAggregation.sumPerPlayer`, still the only value; per-team roll-up is Tier 1B) and **win direction** (`WinDirection.highestWins`, plus `lowestWins` since Tier 2) — kept as separate fields because they compose independently;
+- the **end / win condition** (`EndCondition.reachTargetHighlight`, plus `loserThreshold` since Tier 2);
+- whether phases are collected, the suggested end-game target, and the round counts the splash screen offers.
 
 - **Unlocks:** nothing player-visible on its own — it is the substrate every tier below plugs into.
-- **Touch points delivered:** new `lib/model/game_rules.dart`; `lib/model/game.dart` getters delegate to it; splash auto-config and the round editors (`lib/presentation/player_round/`) read from it. The `aggregation` / `endCondition` fields exist with a single value today as the seam Tier 1–2 extend.
+- **Touch points delivered:** new `lib/model/game_rules.dart`; `lib/model/game.dart` getters delegate to it; splash auto-config and the round editors (`lib/presentation/player_round/`) read from it. The `aggregation` / `endCondition` fields started with a single value each as the seam later tiers extend; Tier 2 has since added `loserThreshold` and the separate `winDirection` field, while `aggregation` still waits on Tier 1B.
 
 Doing this first is a deliberate trade: it delays the first new game, but Tiers 1–4 then become "add a descriptor (plus any genuinely new primitive)" rather than "thread another `switch` case through the model, splash, editors, and tests."
 
 ### Tier 1 — build first
 
-**Status: 🟡 1A delivered** — the bid/tricks calculated-score primitive ships as **Oh Hell** and **Wizard** (see [spec](specs/2026-07-18-tier-1-bidding-trick-taking.md)). Team/partnership totals (1B) remain, to unlock Spades/Euchre.
-
-> **Known defect (D1):** a bid 0 / tricks 0 round is not recorded — the bid/tricks fields default to `0` and `TextField.onChanged` only fires on a value change, so entering `0`/`0` writes no score (the cell stays empty). A made 0-bid should score (Oh Hell 10, Wizard 20). **Mitigated** in-app: the round editor shows a note explaining the current behavior. The real fix is scheduled for [Tier 4](#tier-4--stretch-capabilities-and-deferred-fixes).
+**Status: 🟡 1A partly delivered** — the bid/tricks calculated-score primitive ships as **Oh Hell** and **Wizard** (see [spec](specs/2026-07-18-tier-1-bidding-trick-taking.md)); its zero-bid defect is listed under [Open defects](#open-defects-fix-before-new-tiers). The other bidding games and team/partnership totals (1B) remain.
 
 These two were chosen as the first game-facing priority because trick-taking card games are the largest untapped family of "round-based, one scorekeeper" games, and they need the same two new primitives. They are built as Phase 0 descriptors plus the new primitives each requires.
 
-**A. Bidding / trick-taking mode.** Generalize the Phase-10 "extra attribute per round" into **bid + result → calculated round score**, reusing the French Driving calculated-score pattern. Add a new per-round attributes class (e.g. `TrickBidRoundAttributes`) plus a round editor modeled on `french_driving_round_panel.dart`, with a configurable made-vs-set / over-vs-under-bid formula per variant.
+**A. Bidding / trick-taking mode.** Generalize the Phase-10 "extra attribute per round" into **bid + result → calculated round score**, reusing the French Driving calculated-score pattern. This shipped as `BidTricksRoundAttributes` plus a round editor modeled on `french_driving_round_panel.dart` (`bid_tricks_round_panel.dart`).
 
-- **Unlocks:** Spades, Euchre, Wizard, Oh Hell / Up-and-Down-the-River, Pinochle, Bridge, Rook, Pitch.
-- **Engine gaps:** a bid entry field; made-vs-set calculation; some variants also need bags / sandbag penalties.
+- **Delivered:** Oh Hell / Up-and-Down-the-River and Wizard — the individual-scoring bidding games.
+- **Remaining:** Spades, Euchre, Pinochle, Bridge, Rook, Pitch. Most are partnership games, so they wait on 1B; Spades also needs **bags / sandbag penalties**, which carry state across rounds rather than scoring each round on its own.
+- **Design debt:** the roadmap originally called for one configurable made-vs-set formula per variant. What was built is one `RoundInput` value per variant (`calculatedOhHell`, `calculatedWizard`), with the formula chosen by a `switch` on that value (`bid_tricks_round_attributes.dart`) and editor selection by comparisons on it (`player_round_modal.dart`). It is not a `GameMode` branch, but every new bidding variant would add another enum value and another case — the scattering Phase 0 set out to remove. Move the formula onto the descriptor before adding the next bidding variant.
 
 **B. Team / partnership totals.** Group players into teams and total (and highlight) per team.
 
 - **Unlocks (paired with A):** Spades, Euchre, Pinochle, Bridge, Canasta, Rook.
-- **Engine gaps:** team assignment at setup (`splash_screen.dart`); team roll-up in the Total column (`player_game_cell.dart`, `lib/model/players.dart`); grouped CSV export. Live-sync payloads are structurally unaffected, but the spectator display changes.
+- **Engine gaps:** a new `ScoreAggregation` value for team roll-up; team assignment at setup (`splash_screen.dart`); team roll-up in the Total column (`player_game_cell.dart`, `lib/model/players.dart`); grouped CSV export.
+- **Compatibility cost:** team assignment is new data in the saved game and in the live-share snapshot, so it changes the shared wire shape — see [Cross-cutting constraints](#cross-cutting-constraints).
 
 ### Tier 2 — high leverage, smaller
 
-**Status: ✅ delivered** as `WinDirection` + `EndCondition.loserThreshold` with `Players.leaderIndices`; ships Golf and Hearts. See [spec](specs/2026-07-17-tier-2-low-score-wins.md).
+**Status: 🟡 delivered as scoped** — `WinDirection.lowestWins`, `EndCondition.loserThreshold` and `Players.leaderIndices` ship **Golf** and **Hearts** (see [spec](specs/2026-07-17-tier-2-low-score-wins.md)). Dominoes and penalty-target Rummy remain.
 
-**Low-score-wins + loser-threshold end condition.** Today `endGameScore` only bolds players who _reach_ it, identically in every mode. Add a per-mode flag for "lowest total wins" and for "the game ends when someone crosses the target."
+**Low-score-wins + loser-threshold end condition.** Before this tier, `endGameScore` only styled players who _reached_ it, identically in every mode, and nothing identified a winner. Tier 2 added a per-mode "lowest total wins" direction with a leader marker, and a per-mode flag declaring that "the game ends when someone crosses the target."
 
-- **Unlocks:** Hearts, Golf (card and sport), dominoes (Muggins / Mexican Train), Rummy scored to a penalty target.
-- **Engine gaps:** winner detection / ranking (absent today); invert the highlight logic in `player_game_cell.dart`.
+- **Unlocks:** Hearts, Golf (card game), dominoes (Muggins / Mexican Train), Rummy scored to a penalty target. Golf the sport is par-relative scoring, which is [Tier 4](#tier-4--stretch-capabilities).
+- **What `loserThreshold` does today:** it is metadata. No code reads it at runtime, so a Hearts player crossing 100 gets the same bold + italic style every mode uses; nothing ends the game, locks rounds, or announces a winner. The spec kept a game-over banner, auto-lock at the threshold, and ranking beyond first place out of scope. Those are the natural follow-ups if the "game ends" half of the flag is to mean something.
+- **Open question:** Golf's descriptor rejects negative scores, yet several card-Golf variants score jokers or pairs below zero. Confirm whether that is intended.
 
 ### Tier 3 — easy reskins (little new machinery)
 
-**Status: ✅ partially delivered** — Rummy, Uno, Farkle, Rummikub (see [spec](specs/2026-07-18-tier-3-reskins.md)) and Golf (Tier 2) ship as descriptor presets. Boggle / Scrabble / trivia remain.
+**Status: 🟡 mostly delivered** — Rummy, Uno, Farkle, Rummikub (see [spec](specs/2026-07-18-tier-3-reskins.md)) and Golf (Tier 2) ship as descriptor presets. Boggle / Scrabble / trivia remain; they score adequately under Standard today, so a named preset is a convenience rather than a gap.
 
 Standard / Skyjo / calculated variants that mostly need a new enum value, some labels, and a suggested target default:
 
@@ -87,20 +97,20 @@ Standard / Skyjo / calculated variants that mostly need a new enum value, some l
 
 (Yahtzee was formerly listed here as a "French-Driving-style calculated grid." It is not a reskin — its board is a fixed set of named categories rather than sequential rounds, so it now lives in [Tier 5](#tier-5--alternative-board-layouts-a-second-axis).)
 
-### Tier 4 — stretch capabilities and deferred fixes
+### Tier 4 — stretch capabilities
+
+**Status: not started.**
 
 New scoring shapes that go beyond the additive accumulator:
 
 - **Subtractive / countdown** scoring — Darts 501.
 - **Par / relative (±)** scoring per round — Golf (the sport), mini-golf.
 - **Per-player handicap / starting offset.**
-- **Dynamic (unbounded) round count** for race-to-N games — Cribbage (121), Scrabble.
-
-Deferred defect fixes for shipped modes:
-
-- **Defect D1 — bid/tricks 0 / 0 round not recorded** (Oh Hell, Wizard; Tier 1A). The round editor's bid and tricks fields default to `0`, and `TextField.onChanged` only fires on a value change, so entering `0`/`0` writes no score and the round cell stays empty (`---`) instead of scoring a made 0-bid (Oh Hell 10, Wizard 20). **Fix:** write the calculated round score whenever the editor confirms a calculated round, even when the inputs equal their defaults — with a decision on how an opened-but-untouched round should be treated. Found 2026-07-19 via the multi-round Oh Hell integration test. **Interim mitigation shipped:** the bid/tricks round editor shows an in-app note (`bidTricksZeroBidNote`) explaining the current behavior to players.
+- **Dynamic (unbounded) round count** for race-to-N games — Cribbage (121), Scrabble. This one also changes how saved games restore, because the stored round count would no longer be fixed at setup.
 
 ### Tier 5 — alternative board layouts (a second axis)
+
+**Status: not started.**
 
 Tiers 1–4 all vary the **scoring shape** on top of one fixed **board layout**: the sequential `rounds × players` grid. A distinct family of games keeps per-player columns but replaces sequential rounds with a **fixed set of named categories**, each filled **once**, where players must see at a glance which categories are still available and which are already used. That is a different _board_, not a different _formula_ — the largest new-machinery item on the roadmap, which is why it is called out as its own axis rather than a Tier-3 reskin. It is listed last for effort, not importance.
 
@@ -108,8 +118,28 @@ Tiers 1–4 all vary the **scoring shape** on top of one fixed **board layout**:
 - **Engine gaps:** a **category-board layout** alongside the round grid — fixed named rows, per-cell **used / available** state, and calculated **section subtotals / bonuses**; a new board widget distinct from the score table (`lib/presentation/player_game/`); splash setup that picks a category set instead of a round count (`splash_screen.dart`). The seam is a **board-layout descriptor on `GameRules`**, mirroring how the `aggregation` / `endCondition` fields were reserved for Tiers 1–2.
 - **Collaboration model (decide before building):** the app's core assumption is a **single scorekeeper** with **read-only spectators** (live share = one host writes, others mirror). Yahtzee is naturally played with **each player filling their own card**, which breaks that model. For category-board games we may want **each user to keep their own score** (per device / per user) and **not offer live share** at all — rather than force the read-only host/spectator flow onto a game it doesn't fit. This is likely a **general decision for any mode that is not a single-scorekeeper score sheet**, not just Yahtzee: such modes either opt out of live share or need a genuinely multi-writer model instead of read-only mirroring. Settle the interaction model first, before the board widget.
 
+## Cross-cutting constraints
+
+Every tier pays some of these costs. They are easy to leave out of an estimate because none of them is about scoring.
+
+- **Live-share wire shape.** The host broadcasts `GameConfiguration` and the players as JSON snapshots, and spectators only accept a host on the same **major** app version (see [Game-Sync.md — Handshake and validation](Game-Sync.md#handshake-and-validation)). New data in a snapshot — team assignment, bags, a variable round count, a category board — changes that shape and calls for a **major** version bump. A purely additive field that older spectators can safely ignore is the one case to argue otherwise, and that argument should be made explicitly each time, as the Tier 1A spec did.
+- **New modes on older spectators.** A spectator that doesn't know a mode falls back to Standard when it reads the snapshot (`GameConfiguration.fromJson`). So within one major version, a newer host's new mode shows on an older spectator as a plain Standard grid, without that mode's leader marker or calculated-score display.
+- **Saved games.** `PlayersNotifier` restores the saved roster and scores only when the saved dimensions match the current game. Anything that changes dimensions or adds per-player structure — teams, dynamic round counts, a category board — needs a deliberate restore and migration story, not just a new field.
+- **Localization.** Every new mode name, editor label, and semantic label ships in all three locales (English, Spanish, French).
+- **Accessibility and test keys.** New editors and totals need semantic labels and repeatable per-player / per-round widget keys, following the existing key helpers, so integration tests and screen readers can reach them.
+
+## What to build next
+
+Read together, the tiers suggest this order for the remaining work:
+
+1. **D1** — a correctness bug in modes that already ship.
+2. **Move the bidding formula onto the descriptor** — before any further bidding variant, so Spades and friends add data rather than enum cases.
+3. **Tier 1B teams, with bags** — the largest remaining unlock (Spades, Euchre, Pinochle, Bridge, Canasta, Rook), and likely the first change whose wire impact is not purely additive (older spectators would show per-player totals for a team game).
+4. **Loser-threshold follow-ups** — a game-over state and auto-lock, if Hearts and future penalty-target games should actually end.
+5. **Tier 4**, then **Tier 5** — each needs the most new machinery, and Tier 5 needs its collaboration model decided first.
+
 ## Architectural note
 
 Before [Phase 0](#phase-0--generic-rules-abstraction-foundation), adding a mode meant a new `GameMode` enum value plus per-mode behaviour hard-coded as `switch` / `if` on the enum across `GameConfiguration` getters, the splash screen, and the round editors. That scaled fine to four modes but would have compounded with each new tier.
 
-Phase 0 introduced the **generic rules abstraction** (`lib/model/game_rules.dart`) ahead of the game-facing tiers, so a mode's behaviour is now declared once in a `GameRules` descriptor. Adding a game still needs its genuinely new primitives — a bid attributes class, a round-editor panel, team grouping, l10n keys, and tests — but it plugs those into the descriptor rather than threading another `switch` case through the model, splash, editors, and tests. First-class team grouping and win/aggregation variants are the descriptor fields (`aggregation`, `endCondition`) that Tiers 1–2 fill in, and the [Tier-5](#tier-5--alternative-board-layouts-a-second-axis) category board is a further descriptor field — a **board layout** — rather than a fork of the score table.
+Phase 0 introduced the **generic rules abstraction** (`lib/model/game_rules.dart`) ahead of the game-facing tiers, so a mode's behaviour is now declared once in a `GameRules` descriptor. Adding a game still needs its genuinely new primitives — a bid attributes class, a round-editor panel, team grouping, l10n keys, and tests — but it plugs those into the descriptor rather than threading another `switch` case through the model, splash, editors, and tests. Win direction and end condition are now descriptor fields (`winDirection`, `endCondition`) that Tier 2 filled in; team grouping is the `aggregation` value Tier 1B will add. The one place the pattern has slipped is per-variant `RoundInput` values for bidding games (see [Tier 1](#tier-1--build-first)). The [Tier-5](#tier-5--alternative-board-layouts-a-second-axis) category board is a further descriptor field — a **board layout** — rather than a fork of the score table.
