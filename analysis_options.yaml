@@ -8,13 +8,7 @@
 # Use Very Good Ventures' analysis package (very_good_analysis)
 # See: https://pub.dev/packages/very_good_analysis
 analyzer:
-  plugins:
-    # Prototype: fs_score_lints custom rules (localize_semantic_labels).
-    - custom_lint
   errors:
-    # Dart 3.13+ warns that custom_lint uses the legacy analyzer plugin API.
-    # custom_lint has no release on the new plugin system yet; silence until it does.
-    analysis_options_deprecated_plugins: ignore
     # key: on widget is not named but is usually first by convention
     always_put_required_named_parameters_first: ignore
     # ignored because some comments are longer than 80 lines_longer_than_80_chars:
@@ -32,7 +26,21 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # tools/fs_score_lints is its own package with its own analysis options.
+    # Analyzing it as a second context here stops the analysis server from
+    # reporting the `plugins:` diagnostics below, so it is analyzed and tested
+    # on its own (see .github/workflows/validate.yaml).
+    - tools/**
 include: package:very_good_analysis/analysis_options.yaml
+
+# Project lint rules (tools/fs_score_lints), loaded by the Dart Analysis
+# Server's plugin system. They run in `fvm flutter analyze` and the IDE.
+# Restart the analysis server after changing this section.
+plugins:
+  fs_score_lints:
+    path: tools/fs_score_lints
+    diagnostics:
+      localize_semantic_labels: true
 
 linter:
   # The lint rules applied to this project can be customized in the
