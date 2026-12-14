@@ -156,8 +156,7 @@ class _PlayerRoundModalState extends ConsumerState<PlayerRoundModal> {
     final showFrenchDrivingPanel =
         rules.roundInput == RoundInput.calculatedFrenchDriving;
     final showBidTricksPanel =
-        rules.roundInput == RoundInput.calculatedOhHell ||
-        rules.roundInput == RoundInput.calculatedWizard;
+        rules.roundInput == RoundInput.calculatedBidTricks;
     final showPhaseDropdown = rules.enablePhases;
 
     final l10n = AppLocalizations.of(context)!;
