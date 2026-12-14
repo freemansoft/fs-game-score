@@ -32,6 +32,8 @@ void main() {
       // Set landscape size
       tester.view.physicalSize = const Size(800, 600);
       tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
         // I like being explicit in case the default changes
@@ -59,8 +61,6 @@ void main() {
       // and safeties should be to the left of coup fourre
       expect(safetiesPos.dy, closeTo(coupFourrePos.dy, 1.0));
       expect(safetiesPos.dx, lessThan(coupFourrePos.dx));
-
-      addTearDown(tester.view.resetPhysicalSize);
     },
   );
 
@@ -72,6 +72,8 @@ void main() {
       // Set portrait size
       tester.view.physicalSize = const Size(300, 600);
       tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
         buildTestableWidget(attributes, size: const Size(300, 600)),
@@ -95,8 +97,6 @@ void main() {
 
       // In portrait, safeties should be above coup fourre
       expect(safetiesPos.dy, lessThan(coupFourrePos.dy));
-
-      addTearDown(tester.view.resetPhysicalSize);
     },
   );
   testWidgets('FrenchDrivingRoundPanel miles field has autofocus', (
