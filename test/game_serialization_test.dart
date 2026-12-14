@@ -70,27 +70,14 @@ void main() {
     );
   });
 
-  test('toJson does not include gameId', () {
-    final game = Game();
-    final json = game.toJson();
-
-    // Parse the JSON to check its contents
-    final decoded = Game.fromJson(json);
-
-    // The JSON string should not contain the gameId field
-    expect(json.contains('gameId'), isFalse);
-
-    // When deserialized, it should create a new gameId
-    expect(decoded.gameId, isNot(equals(game.gameId)));
-  });
-
-  test('fromJson creates new gameId (different from original)', () {
+  test('toJson omits gameId and fromJson creates a new one', () {
     final originalGame = Game(
       configuration: GameConfiguration(maxRounds: 15, numPlayers: 6),
     );
     final originalGameId = originalGame.gameId;
 
     final json = originalGame.toJson();
+    expect(json.contains('gameId'), isFalse);
     final deserializedGame = Game.fromJson(json);
 
     expect(deserializedGame.gameId, isNot(equals(originalGameId)));

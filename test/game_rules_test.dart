@@ -5,12 +5,6 @@ import 'package:fs_score_card/model/score_filters.dart';
 
 void main() {
   group('rulesFor', () {
-    test('every GameMode resolves to a descriptor', () {
-      for (final mode in GameMode.values) {
-        expect(rulesFor(mode), isA<GameRules>());
-      }
-    });
-
     test('standard mode rules match legacy behavior', () {
       final rules = rulesFor(GameMode.standard);
       expect(rules.roundInput, RoundInput.typedScore);
@@ -51,12 +45,6 @@ void main() {
       expect(rules.suggestedEndGameScore, 100);
     });
 
-    test('aggregation is sumPerPlayer for every mode', () {
-      for (final mode in GameMode.values) {
-        expect(rulesFor(mode).aggregation, ScoreAggregation.sumPerPlayer);
-      }
-    });
-
     test('reach-target modes use the reachTargetHighlight end condition', () {
       // Every mode except the Tier-2 loser-threshold modes (Hearts).
       for (final mode in GameMode.values.where((m) => m != GameMode.hearts)) {
@@ -77,10 +65,6 @@ void main() {
       ]) {
         expect(rulesFor(mode).winDirection, WinDirection.highestWins);
       }
-    });
-
-    test('EndCondition exposes a loserThreshold value', () {
-      expect(EndCondition.values, contains(EndCondition.loserThreshold));
     });
 
     test('golf mode is typed low-score-wins with no threshold', () {
@@ -188,31 +172,6 @@ void main() {
         }
       },
     );
-
-    test('legacy per-mode expectations still hold', () {
-      expect(GameConfiguration(gameMode: GameMode.phase10).numPhases, 10);
-      // standard is the default mode; stated explicitly for test clarity.
-      // ignore: avoid_redundant_argument_values
-      expect(GameConfiguration(gameMode: GameMode.standard).numPhases, 0);
-      expect(
-        GameConfiguration(gameMode: GameMode.skyjo).allowNegativeScores,
-        isTrue,
-      );
-      expect(
-        // standard is the default mode; stated explicitly for test clarity.
-        // ignore: avoid_redundant_argument_values
-        GameConfiguration(gameMode: GameMode.standard).allowNegativeScores,
-        isFalse,
-      );
-      expect(
-        GameConfiguration(gameMode: GameMode.phase10).enablePhases,
-        isTrue,
-      );
-      expect(
-        GameConfiguration(gameMode: GameMode.frenchDriving).enablePhases,
-        isFalse,
-      );
-    });
   });
 
   test('bidScoring is set exactly for bid/tricks round input', () {

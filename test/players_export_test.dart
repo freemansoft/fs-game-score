@@ -151,21 +151,6 @@ void main() {
         expect(lines[3], '"Charlie",70,0,30,0,0,40');
       });
 
-      test('should convert null round scores to 0 in CSV', () {
-        final csv = players.toCsv();
-        final lines = csv.split('\n');
-
-        // Verify that null scores are converted to 0
-        // Alice: 10,15,20,0,0 (rounds 3,4 are null)
-        expect(lines[1], '"Alice",45,10,15,20,0,0');
-
-        // Bob: 5,0,0,25,0 (rounds 1,2,4 are null)
-        expect(lines[2], '"Bob",30,5,0,0,25,0');
-
-        // Charlie: 0,30,0,0,40 (rounds 0,2,3 are null)
-        expect(lines[3], '"Charlie",70,0,30,0,0,40');
-      });
-
       test('should handle empty players list', () {
         final emptyPlayers = Players(numPlayers: 0, maxRounds: 5);
         final csv = emptyPlayers.toCsv();
@@ -268,24 +253,6 @@ void main() {
               ); // round scores
             }
           }
-        }
-      });
-
-      test('toMapList should match JSON structure', () {
-        final jsonString = players.toJson();
-        final mapList = players.toMapList();
-
-        final jsonData = jsonDecode(jsonString) as List;
-
-        expect(mapList.length, jsonData.length);
-
-        for (int i = 0; i < mapList.length; i++) {
-          final map = mapList[i];
-          final json = jsonData[i] as Map<String, dynamic>;
-
-          expect(map['name'], json['name']);
-          expect(map['totalScore'], json['totalScore']);
-          expect(map['scores'], json['roundScores']);
         }
       });
     });

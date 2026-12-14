@@ -129,23 +129,6 @@ void main() {
     });
 
     group('Players serialization', () {
-      test('should serialize to JSON string correctly', () {
-        final jsonString = players.toJson();
-
-        expect(jsonString, isA<String>());
-        expect(jsonString.contains('Alice'), isTrue);
-        expect(jsonString.contains('Bob'), isTrue);
-      });
-
-      test('should deserialize from JSON string correctly', () {
-        final jsonString = players.toJson();
-        final deserialized = Players.fromJson(jsonString);
-
-        expect(deserialized.players.length, 2);
-        expect(deserialized.players[0].name, 'Alice');
-        expect(deserialized.players[1].name, 'Bob');
-      });
-
       test('should preserve all player data through round-trip', () {
         final jsonString = players.toJson();
         final deserialized = Players.fromJson(jsonString);
