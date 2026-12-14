@@ -128,6 +128,13 @@ flutter_launcher_icons:
   image_path: "assets/logos/flutter-phone-score.png"
   android: true
   image_path_android: "assets/logos/flutter-phone-score.png"
+  # Android 8+ adaptive icon. The foreground is the logo padded with the
+  # background navy so the whole logo sits inside the launcher's mask safe zone.
+  # Lives outside assets/logos/ so it is not bundled into the app.
+  adaptive_icon_background: "#111B40"
+  adaptive_icon_foreground: "assets/launcher/ic_launcher_foreground.png"
+  # The padding is already in the image, so skip the tool's default 16% inset.
+  adaptive_icon_foreground_inset: 0
   ios: true
   image_path_ios: "assets/logos/flutter-phone-score.png"
   remove_alpha_ios: true

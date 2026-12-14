@@ -361,13 +361,62 @@ Files are located in [GitHub workflows](./.github/workflows).
 
 ### Application Icons
 
-The application icon was creatd using [appicon.co App Icon Generator](https://www.appicon.co/). The resulting icon is in [flutter-phone-score.png](/assets/logos/flutter-phone-score.png). All Android and iOS icons are derived from this 1024×1024 image.
+Every app icon and launch screen is generated from one source image, [flutter-phone-score.png](/assets/logos/flutter-phone-score.png). The original icon was created with the [appicon.co App Icon Generator](https://www.appicon.co/). Version 2.1.0 replaced it with a full-bleed redesign.
 
-This single icon was resized and mapped to all applicaton icons using [flutter_launcher_icons](https://github.com/fluttercommunity/flutter_launcher_icons) for all target platforms. `flutter_launcher_icons` configuration is in [pubspec.yaml](/pubspec.yaml).
+The source image must be:
+
+- **1024×1024 and fully opaque**, with no alpha channel, because the App Store rejects icons with transparency. Check it with `sips -g pixelWidth -g pixelHeight -g hasAlpha assets/logos/flutter-phone-score.png`.
+- **Full-bleed**, with a background that fills the square. Don't round the corners: iOS applies its own mask.
+- **One colour at the edges**, currently navy `#111B40`. The splash background and the Android adaptive icon background use that colour, so the icon blends into both.
+
+#### Launcher icons
+
+[flutter_launcher_icons](https://github.com/fluttercommunity/flutter_launcher_icons) resizes the source into the icons for iOS, Android, macOS, web, and Windows. Its configuration is the `flutter_launcher_icons:` section of [pubspec.yaml](/pubspec.yaml).
 
 ```bash
-dart run flutter_launcher_icons
+fvm dart run flutter_launcher_icons
 ```
+
+**Android needs an adaptive icon.** Android 8 and later expect adaptive icons, which are made of separate background and foreground layers. The launcher masks them to its own shape and shows only about the middle two-thirds. If an app ships only a square icon, the launcher shrinks it onto a white circle. The config sets:
+
+- `adaptive_icon_background: "#111B40"`, the edge colour.
+- `adaptive_icon_foreground: "assets/launcher/ic_launcher_foreground.png"`, the source image padded with the edge colour so all of it sits inside the mask's safe zone.
+- `adaptive_icon_foreground_inset: 0`, because the padding is already in the image. Without this, the tool adds a 16% inset on top and the logo comes out too small.
+
+The foreground is kept in `assets/launcher/`, not `assets/logos/`, so it isn't bundled into the app. When the source image changes, rebuild it first, using the edge colour as the padding colour:
+
+```bash
+sips --padToHeightWidth 1680 1680 --padColor 111B40 assets/logos/flutter-phone-score.png --out assets/launcher/ic_launcher_foreground.png
+```
+
+```bash
+sips -Z 1024 assets/launcher/ic_launcher_foreground.png
+```
+
+After running the generator, revert its unwanted edits:
+
+- In `ios/Runner.xcodeproj/project.pbxproj`, it sets `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = AppIcon`. This is a known bug.
+- It reformats the `AppIcon` `Contents.json` files and `web/manifest.json` without changing their content.
+
+```bash
+git checkout -- ios/Runner.xcodeproj/project.pbxproj ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json macos/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json web/manifest.json
+```
+
+#### Launch screen (splash)
+
+[flutter_native_splash](https://pub.dev/packages/flutter_native_splash) generates the iOS launch screen and the Android splash, including Android 12+, from the same source image. Its configuration is the `flutter_native_splash:` section of [pubspec.yaml](/pubspec.yaml). Set `color` to the icon's edge colour.
+
+```bash
+fvm dart run flutter_native_splash:create
+```
+
+The generator re-indents the whole `ios/Runner/Info.plist` just to add `UIStatusBarHidden = false`, which is the default. Revert that edit:
+
+```bash
+git checkout -- ios/Runner/Info.plist
+```
+
+On Android 12 and later, the system always crops the splash image to a circle, so the corners of the icon are cut off. iOS caches launch screens, so delete the app before reinstalling it to see a change.
 
 ### Creating a release tag
 
