@@ -33,33 +33,15 @@ class BidTricksRoundAttributes {
   }
 }
 
-/// Round score for a bid/tricks game, keyed by the descriptor's [RoundInput].
-///
-/// Oh Hell: making the bid exactly scores `10 + bid`; any miss scores 0.
-/// Wizard: exact scores `20 + 10 * bid`; a miss scores `-10` per trick over or
-/// under the bid.
-int bidTricksScore(
-  RoundInput input, {
-  required int bid,
-  required int tricksTaken,
-}) {
-  final exact = bid == tricksTaken;
-  return switch (input) {
-    RoundInput.calculatedOhHell => exact ? 10 + bid : 0,
-    RoundInput.calculatedWizard =>
-      exact ? 20 + 10 * bid : -10 * (bid - tricksTaken).abs(),
-    RoundInput.typedScore || RoundInput.calculatedFrenchDriving => 0,
-  };
-}
-
-/// Round score for [attributes], or `null` while the bid or the tricks taken
-/// is still unentered, so a partly entered round shows as not played.
+/// Round score for [attributes] under [scoring], or `null` while the bid or
+/// the tricks taken is still unentered, so a partly entered round shows as
+/// not played.
 int? bidTricksRoundScore(
-  RoundInput input,
+  BidScoring scoring,
   BidTricksRoundAttributes attributes,
 ) {
   final bid = attributes.bid;
   final tricksTaken = attributes.tricksTaken;
   if (bid == null || tricksTaken == null) return null;
-  return bidTricksScore(input, bid: bid, tricksTaken: tricksTaken);
+  return scoring.score(bid: bid, tricksTaken: tricksTaken);
 }

@@ -182,9 +182,10 @@ class PlayersNotifier extends Notifier<Players> {
     final rules = ref.read(gameNotifierProvider).configuration.rules;
     // Null until both the bid and the tricks taken are entered, so clearing
     // either field returns the round to "not played".
+    final scoring = rules.bidScoring;
     player.scores.setScore(
       round,
-      bidTricksRoundScore(rules.roundInput, attributes),
+      scoring == null ? null : bidTricksRoundScore(scoring, attributes),
     );
     state = state.withPlayer(player, playerIdx);
     _requestPersist();

@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Emits an updated [BidTricksRoundAttributes] whenever the bid or tricks
 /// field changes. An empty field emits `null` for that value ("not entered"),
 /// distinct from a typed `0`. The calculated round score is derived elsewhere
-/// from the mode's `RoundInput` (see `bidTricksRoundScore`), and stays `null`
+/// from the mode's `GameRules.bidScoring` (see `bidTricksRoundScore`), and stays `null`
 /// until both values are entered.
 class BidTricksRoundPanel extends StatefulWidget {
   const new({super.key, required this.attributes, required this.onChanged});

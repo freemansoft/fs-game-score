@@ -157,7 +157,8 @@ void main() {
       'oh hell is a calculated bid/tricks mode, high-wins, no negatives',
       () {
         final rules = rulesFor(GameMode.ohHell);
-        expect(rules.roundInput, RoundInput.calculatedOhHell);
+        expect(rules.roundInput, RoundInput.calculatedBidTricks);
+        expect(rules.bidScoring, same(ohHellScoring));
         expect(rules.winDirection, WinDirection.highestWins);
         expect(rules.allowNegativeScores, isFalse);
         expect(rules.suggestedEndGameScore, 0);
@@ -166,7 +167,8 @@ void main() {
 
     test('wizard is a calculated bid/tricks mode allowing negatives', () {
       final rules = rulesFor(GameMode.wizard);
-      expect(rules.roundInput, RoundInput.calculatedWizard);
+      expect(rules.roundInput, RoundInput.calculatedBidTricks);
+      expect(rules.bidScoring, same(wizardScoring));
       expect(rules.winDirection, WinDirection.highestWins);
       expect(rules.allowNegativeScores, isTrue);
       expect(rules.suggestedEndGameScore, 0);
@@ -220,5 +222,16 @@ void main() {
         isFalse,
       );
     });
+  });
+
+  test('bidScoring is set exactly for bid/tricks round input', () {
+    for (final mode in GameMode.values) {
+      final rules = rulesFor(mode);
+      expect(
+        rules.bidScoring != null,
+        rules.roundInput == RoundInput.calculatedBidTricks,
+        reason: '$mode',
+      );
+    }
   });
 }

@@ -46,7 +46,7 @@ Before this phase, per-mode behaviour was hard-coded as `switch` / `if` on the `
 
 Phase 0 replaced the per-mode `switch` with a **config-driven rules abstraction** so later tiers add data, not scattered conditionals. The behaviours formerly derived ad hoc on `GameConfiguration` (`numPhases`, `allowNegativeScores`, `enablePhases`) and per-mode UI selection now live in a single **rules descriptor** per mode that declares:
 
-- the per-round **input shape** (`RoundInput`: `typedScore`, `calculatedFrenchDriving`, and — since Tier 1A — `calculatedOhHell` / `calculatedWizard`) and its suggested validation filter;
+- the per-round **input shape** (`RoundInput`: `typedScore`, `calculatedFrenchDriving`, and — since Tier 1A — `calculatedBidTricks`) and its suggested validation filter, plus the bid/tricks formula (`bidScoring`, a data-only `BidScoring`) for bidding modes;
 - **aggregation** (`ScoreAggregation.sumPerPlayer`, still the only value; per-team roll-up is Tier 1B) and **win direction** (`WinDirection.highestWins`, plus `lowestWins` since Tier 2) — kept as separate fields because they compose independently;
 - the **end / win condition** (`EndCondition.reachTargetHighlight`, plus `loserThreshold` since Tier 2);
 - whether phases are collected, the suggested end-game target, and the round counts the splash screen offers.
@@ -66,7 +66,7 @@ These two were chosen as the first game-facing priority because trick-taking car
 
 - **Delivered:** Oh Hell / Up-and-Down-the-River and Wizard — the individual-scoring bidding games.
 - **Remaining:** Spades, Euchre, Pinochle, Bridge, Rook, Pitch. Most are partnership games, so they wait on 1B; Spades also needs **bags / sandbag penalties**, which carry state across rounds rather than scoring each round on its own.
-- **Design debt:** the roadmap originally called for one configurable made-vs-set formula per variant. What was built is one `RoundInput` value per variant (`calculatedOhHell`, `calculatedWizard`), with the formula chosen by a `switch` on that value (`bid_tricks_round_attributes.dart`) and editor selection by comparisons on it (`player_round_modal.dart`). It is not a `GameMode` branch, but every new bidding variant would add another enum value and another case — the scattering Phase 0 set out to remove. Move the formula onto the descriptor before adding the next bidding variant.
+- **Formula on the descriptor (done):** Tier 1A first shipped one `RoundInput` value per variant, with the formula picked by a `switch` and the editor picked by comparisons on it. That design debt was paid down before the 2.1.0 release. Each bidding mode now sets `roundInput: RoundInput.calculatedBidTricks` and a data-only `bidScoring: BidScoring(exactBase, exactPerBid, missPerTrick)` (`game_rules.dart`). Oh Hell is `ohHellScoring` (10, 1, 0) and Wizard is `wizardScoring` (20, 10, −10). The editor checks the single `calculatedBidTricks` value. A new variant whose rules fit exact-or-per-trick-miss scoring (e.g. Spades without bags) adds a `BidScoring` value, not an enum case. Bags and nil bids would need new fields.
 
 **B. Team / partnership totals.** Group players into teams and total (and highlight) per team.
 
@@ -136,7 +136,7 @@ Every tier pays some of these costs. They are easy to leave out of an estimate b
 Read together, the tiers suggest this order for the remaining work:
 
 1. ~~**D1**~~ — ✅ fixed in 2.1.0 (a bid 0 / tricks 0 round is now scored).
-2. **Move the bidding formula onto the descriptor** — before any further bidding variant, so Spades and friends add data rather than enum cases.
+2. ~~**Move the bidding formula onto the descriptor**~~ — ✅ done in 2.1.0 (`GameRules.bidScoring`); Spades and friends now add data rather than enum cases.
 3. **Tier 1B teams, with bags** — the largest remaining unlock (Spades, Euchre, Pinochle, Bridge, Canasta, Rook), and likely the first change whose wire impact is not purely additive (older spectators would show per-player totals for a team game).
 4. **Negative Golf scores** — a one-field descriptor change; see [Tier 2](#tier-2--high-leverage-smaller).
 5. **Loser-threshold follow-ups** — a game-over state and auto-lock, if Hearts and future penalty-target games should actually end.
@@ -146,4 +146,4 @@ Read together, the tiers suggest this order for the remaining work:
 
 Before [Phase 0](#phase-0--generic-rules-abstraction-foundation), adding a mode meant a new `GameMode` enum value plus per-mode behaviour hard-coded as `switch` / `if` on the enum across `GameConfiguration` getters, the splash screen, and the round editors. That scaled fine to four modes but would have compounded with each new tier.
 
-Phase 0 introduced the **generic rules abstraction** (`lib/model/game_rules.dart`) ahead of the game-facing tiers, so a mode's behaviour is now declared once in a `GameRules` descriptor. Adding a game still needs its genuinely new primitives — a bid attributes class, a round-editor panel, team grouping, l10n keys, and tests — but it plugs those into the descriptor rather than threading another `switch` case through the model, splash, editors, and tests. Win direction and end condition are now descriptor fields (`winDirection`, `endCondition`) that Tier 2 filled in; team grouping is the `aggregation` value Tier 1B will add. The one place the pattern has slipped is per-variant `RoundInput` values for bidding games (see [Tier 1](#tier-1--build-first)). The [Tier-5](#tier-5--alternative-board-layouts-a-second-axis) category board is a further descriptor field — a **board layout** — rather than a fork of the score table.
+Phase 0 introduced the **generic rules abstraction** (`lib/model/game_rules.dart`) ahead of the game-facing tiers, so a mode's behaviour is now declared once in a `GameRules` descriptor. Adding a game still needs its genuinely new primitives — a bid attributes class, a round-editor panel, team grouping, l10n keys, and tests — but it plugs those into the descriptor rather than threading another `switch` case through the model, splash, editors, and tests. Win direction and end condition are now descriptor fields (`winDirection`, `endCondition`) that Tier 2 filled in; team grouping is the `aggregation` value Tier 1B will add. Bidding modes follow the same pattern: their formula is the `bidScoring` descriptor field. The [Tier-5](#tier-5--alternative-board-layouts-a-second-axis) category board is a further descriptor field — a **board layout** — rather than a fork of the score table.

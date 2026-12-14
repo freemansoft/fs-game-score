@@ -31,12 +31,53 @@ enum RoundInput {
   /// the typed field is read-only.
   calculatedFrenchDriving,
 
-  /// The round score is calculated from a bid + tricks taken (Oh Hell).
-  calculatedOhHell,
-
-  /// The round score is calculated from a bid + tricks taken (Wizard).
-  calculatedWizard,
+  /// The round score is calculated from a bid + tricks taken, using the
+  /// descriptor's [GameRules.bidScoring] formula (Oh Hell, Wizard).
+  calculatedBidTricks,
 }
+
+/// Data-driven scoring formula for a bid/tricks trick-taking game.
+///
+/// Making the bid exactly scores [exactBase] + [exactPerBid] × bid. Missing it
+/// scores [missPerTrick] × the number of tricks over or under the bid (0 for
+/// games where any miss simply scores nothing). A new bidding variant adds a
+/// `BidScoring` value on its descriptor rather than a new branch in code.
+class BidScoring {
+  const new({
+    required this.exactBase,
+    required this.exactPerBid,
+    required this.missPerTrick,
+  });
+
+  /// Points for making a bid of 0 exactly.
+  final int exactBase;
+
+  /// Extra points per trick bid when the bid is made exactly.
+  final int exactPerBid;
+
+  /// Points per trick over or under the bid on a miss (negative = penalty).
+  final int missPerTrick;
+
+  /// Round score for a [bid] and the [tricksTaken].
+  int score({required int bid, required int tricksTaken}) {
+    if (bid == tricksTaken) return exactBase + exactPerBid * bid;
+    return missPerTrick * (bid - tricksTaken).abs();
+  }
+}
+
+/// Oh Hell: exact scores 10 + bid; any miss scores 0.
+const BidScoring ohHellScoring = BidScoring(
+  exactBase: 10,
+  exactPerBid: 1,
+  missPerTrick: 0,
+);
+
+/// Wizard: exact scores 20 + 10 × bid; a miss scores −10 per trick off.
+const BidScoring wizardScoring = BidScoring(
+  exactBase: 20,
+  exactPerBid: 10,
+  missPerTrick: -10,
+);
 
 /// How player scores are aggregated into standings.
 ///
@@ -84,7 +125,11 @@ class GameRules {
     required this.winDirection,
     required this.roundOptions,
     required this.suggestedMaxRounds,
-  });
+    required this.bidScoring,
+  }) : assert(
+         (roundInput == RoundInput.calculatedBidTricks) == (bidScoring != null),
+         'bidScoring must be set exactly when roundInput is calculatedBidTricks',
+       );
 
   /// How the round score is entered.
   final RoundInput roundInput;
@@ -125,6 +170,10 @@ class GameRules {
   /// selection is not one of [roundOptions] (e.g. selecting Golf from a
   /// 14-round Standard game snaps to 18).
   final int suggestedMaxRounds;
+
+  /// The bid/tricks scoring formula; set exactly when [roundInput] is
+  /// [RoundInput.calculatedBidTricks], otherwise `null`.
+  final BidScoring? bidScoring;
 }
 
 /// The default round counts offered for modes without a bespoke set (1–20).
@@ -153,6 +202,7 @@ const GameRules _standardRules = GameRules(
   winDirection: WinDirection.highestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: null,
 );
 
 const GameRules _phase10Rules = GameRules(
@@ -168,6 +218,7 @@ const GameRules _phase10Rules = GameRules(
   winDirection: WinDirection.highestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: null,
 );
 
 const GameRules _frenchDrivingRules = GameRules(
@@ -183,6 +234,7 @@ const GameRules _frenchDrivingRules = GameRules(
   winDirection: WinDirection.highestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: null,
 );
 
 const GameRules _skyjoRules = GameRules(
@@ -197,6 +249,7 @@ const GameRules _skyjoRules = GameRules(
   winDirection: WinDirection.highestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: null,
 );
 
 const GameRules _golfRules = GameRules(
@@ -213,6 +266,7 @@ const GameRules _golfRules = GameRules(
   // Golf is played over 9 or 18 holes; default a new game to 18.
   roundOptions: [9, 18],
   suggestedMaxRounds: 18,
+  bidScoring: null,
 );
 
 const GameRules _heartsRules = GameRules(
@@ -228,6 +282,7 @@ const GameRules _heartsRules = GameRules(
   winDirection: WinDirection.lowestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: null,
 );
 
 const GameRules _rummyRules = GameRules(
@@ -242,6 +297,7 @@ const GameRules _rummyRules = GameRules(
   winDirection: WinDirection.highestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: null,
 );
 
 const GameRules _unoRules = GameRules(
@@ -256,6 +312,7 @@ const GameRules _unoRules = GameRules(
   winDirection: WinDirection.highestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: null,
 );
 
 const GameRules _farkleRules = GameRules(
@@ -271,6 +328,7 @@ const GameRules _farkleRules = GameRules(
   winDirection: WinDirection.highestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: null,
 );
 
 const GameRules _rummikubRules = GameRules(
@@ -286,10 +344,11 @@ const GameRules _rummikubRules = GameRules(
   winDirection: WinDirection.highestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: null,
 );
 
 const GameRules _ohHellRules = GameRules(
-  roundInput: RoundInput.calculatedOhHell,
+  roundInput: RoundInput.calculatedBidTricks,
   allowNegativeScores: false,
   enablePhases: false,
   numPhases: 0,
@@ -300,10 +359,11 @@ const GameRules _ohHellRules = GameRules(
   winDirection: WinDirection.highestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: ohHellScoring,
 );
 
 const GameRules _wizardRules = GameRules(
-  roundInput: RoundInput.calculatedWizard,
+  roundInput: RoundInput.calculatedBidTricks,
   // A missed bid scores negative in Wizard.
   allowNegativeScores: true,
   enablePhases: false,
@@ -315,6 +375,7 @@ const GameRules _wizardRules = GameRules(
   winDirection: WinDirection.highestWins,
   roundOptions: _standardRoundOptions,
   suggestedMaxRounds: _standardSuggestedMaxRounds,
+  bidScoring: wizardScoring,
 );
 
 const Map<GameMode, GameRules> _rulesByMode = {
