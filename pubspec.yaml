@@ -147,15 +147,15 @@ flutter_launcher_icons:
 # Native launch screen, generated with
 # `fvm dart run flutter_native_splash:create` after changing this section.
 # Replaces the template's 1x1 transparent iOS LaunchImage placeholder.
-# The logo has a white background, so the splash background is white too.
+# The background matches the blue at the edges of the full-bleed icon.
 flutter_native_splash:
-  color: "#FFFFFF"
+  color: "#2D43AF"
   image: "assets/logos/flutter-phone-score.png"
   android: true
   ios: true
   web: false
   android_12:
-    color: "#FFFFFF"
+    color: "#2D43AF"
     image: "assets/logos/flutter-phone-score.png"
 
 msix_config:
