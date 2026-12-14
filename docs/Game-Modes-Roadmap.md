@@ -34,7 +34,9 @@ Three reusable precedents are worth copying when building new modes: the **calcu
 
 A defect in a mode that already ships outranks any new game, so these come first.
 
-- **D1 — a bid 0 / tricks 0 round is not recorded** (Oh Hell, Wizard; Tier 1A). The bid and tricks fields default to `0`, and `TextField.onChanged` only fires on a change, so confirming `0`/`0` writes no score and the cell stays empty instead of scoring a made zero-bid (Oh Hell 10, Wizard 20). The in-app note `bidTricksZeroBidNote` explains the limitation to players in the meantime. The fix is to write the calculated round score whenever the editor confirms a calculated round, which first needs a decision on how a round that was opened but left untouched should count.
+None open.
+
+- **D1 — a bid 0 / tricks 0 round was not recorded** (Oh Hell, Wizard; Tier 1A). ✅ **Fixed in 2.1.0.** The bid and tricks fields used to default to `0`, so confirming an untouched `0`/`0` wrote no score. In addition, every keystroke stored a score (a bid alone stored a miss), and clearing a field saved `0`. Now `bid` and `tricksTaken` are nullable: empty means "not entered". The round score is stored only once both are entered, and clearing either returns the round to not played. A typed `0`/`0` scores a made zero-bid (Oh Hell 10, Wizard 20). The stopgap in-app note `bidTricksZeroBidNote` was removed.
 
 ### Phase 0 — generic rules abstraction (foundation)
 
@@ -56,7 +58,7 @@ Doing this first is a deliberate trade: it delays the first new game, but Tiers 
 
 ### Tier 1 — build first
 
-**Status: 🟡 1A partly delivered** — the bid/tricks calculated-score primitive ships as **Oh Hell** and **Wizard** (see [spec](specs/2026-07-18-tier-1-bidding-trick-taking.md)); its zero-bid defect is listed under [Open defects](#open-defects-fix-before-new-tiers). The other bidding games and team/partnership totals (1B) remain.
+**Status: 🟡 1A partly delivered** — the bid/tricks calculated-score primitive ships as **Oh Hell** and **Wizard** (see [spec](specs/2026-07-18-tier-1-bidding-trick-taking.md)); its zero-bid defect (D1) is fixed; see [Open defects](#open-defects-fix-before-new-tiers). The other bidding games and team/partnership totals (1B) remain.
 
 These two were chosen as the first game-facing priority because trick-taking card games are the largest untapped family of "round-based, one scorekeeper" games, and they need the same two new primitives. They are built as Phase 0 descriptors plus the new primitives each requires.
 
@@ -133,7 +135,7 @@ Every tier pays some of these costs. They are easy to leave out of an estimate b
 
 Read together, the tiers suggest this order for the remaining work:
 
-1. **D1** — a correctness bug in modes that already ship.
+1. ~~**D1**~~ — ✅ fixed in 2.1.0 (a bid 0 / tricks 0 round is now scored).
 2. **Move the bidding formula onto the descriptor** — before any further bidding variant, so Spades and friends add data rather than enum cases.
 3. **Tier 1B teams, with bags** — the largest remaining unlock (Spades, Euchre, Pinochle, Bridge, Canasta, Rook), and likely the first change whose wire impact is not purely additive (older spectators would show per-player totals for a team game).
 4. **Negative Golf scores** — a one-field descriptor change; see [Tier 2](#tier-2--high-leverage-smaller).

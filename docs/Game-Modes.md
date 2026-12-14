@@ -122,9 +122,13 @@ Standard round scoring with **negative round scores** allowed — tiles left in 
 
 A trick-taking game with a **calculated** round score. Each round a player enters their **bid** and the **tricks taken** in the bid/tricks round editor; making the bid exactly scores `10 + bid`, and any miss (over or under) scores `0`. Highest total wins.
 
+A round is scored only once both the bid and the tricks taken are entered. An empty field means "not entered", which is different from a typed `0`. So a made zero bid (bid `0`, `0` tricks) scores 10, and clearing either field returns the round to not played. The model is `BidTricksRoundAttributes` (`lib/model/bid_tricks_round_attributes.dart`), where `bid` and `tricksTaken` are nullable. Steps: [How-To-Edit-Scores.md](How-To-Edit-Scores.md#edit-a-round-oh-hell-and-wizard-modes).
+
 ## Wizard Mode
 
 A trick-taking game with a **calculated** round score. Each round a player enters their **bid** and **tricks taken**; an exact bid scores `20 + 10 × bid`, and a miss scores `-10` for each trick over or under the bid (negative round scores allowed). Highest total wins.
+
+Rounds are entered the same way as Oh Hell. The score is calculated once both values are entered, and a made zero bid scores 20.
 
 ## System facts for developers
 
