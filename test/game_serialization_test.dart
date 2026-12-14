@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fs_score_card/model/game.dart';
+import 'package:fs_score_card/model/score_filters.dart';
 
 Game defaultGame() => Game();
 
@@ -7,12 +8,10 @@ Game gameWithValues() => Game(
   configuration: GameConfiguration(
     maxRounds: 20,
     numPlayers: 4,
-    // Being specific about the values here so the test work if defaults change
-    // ignore: avoid_redundant_argument_values
-    scoreFilter: '',
-    // Being specific about the values here so the test work if defaults change
-    // ignore: avoid_redundant_argument_values
-    endGameScore: 0,
+    // Non-default values so the round trip proves each field is persisted.
+    gameMode: GameMode.farkle,
+    scoreFilter: ScoreFilters.endsWith0or5,
+    endGameScore: 10000,
     version: '1.2.3',
   ),
 );
@@ -33,11 +32,12 @@ void main() {
     final game = gameWithValues();
     final json = game.toJson();
     final fromJson = Game.fromJson(json);
-    expect(fromJson.configuration.maxRounds, game.configuration.maxRounds);
-    expect(fromJson.configuration.numPhases, game.configuration.numPhases);
-    expect(fromJson.configuration.numPlayers, game.configuration.numPlayers);
-    expect(fromJson.configuration.gameMode, game.configuration.gameMode);
-    expect(fromJson.configuration.version, game.configuration.version);
+    expect(fromJson.configuration.maxRounds, 20);
+    expect(fromJson.configuration.numPlayers, 4);
+    expect(fromJson.configuration.gameMode, GameMode.farkle);
+    expect(fromJson.configuration.scoreFilter, ScoreFilters.endsWith0or5);
+    expect(fromJson.configuration.endGameScore, 10000);
+    expect(fromJson.configuration.version, '1.2.3');
   });
 
   test('New Game instances have unique gameIds', () {

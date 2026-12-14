@@ -10,6 +10,16 @@ void main() {
     test('rejects short pin', () {
       expect(isValidGameSyncPin('12345'), isFalse);
     });
+
+    test('rejects 7 digits', () {
+      expect(isValidGameSyncPin('1234567'), isFalse);
+    });
+
+    test('rejects non-digits', () {
+      expect(isValidGameSyncPin('12a456'), isFalse);
+      expect(isValidGameSyncPin('-12345'), isFalse);
+      expect(isValidGameSyncPin(' 12345'), isFalse);
+    });
   });
 
   group('gameSyncAppVersionsMatch', () {
@@ -69,8 +79,14 @@ void main() {
         snapshot: snapshot,
       );
       final decoded = decodeGameSyncMessage(encodeGameSyncMessage(message));
-      expect(decoded.snapshot?.revision, 2);
-      expect(decoded.snapshot?.gameId, 'uuid');
+      expect(decoded.type, GameSyncMessageType.snapshot);
+      final roundTripped = decoded.snapshot!;
+      expect(roundTripped.protocolVersion, 1);
+      expect(roundTripped.revision, 2);
+      expect(roundTripped.gameId, 'uuid');
+      expect(roundTripped.hostDeviceName, 'host');
+      expect(roundTripped.configuration, snapshot.configuration);
+      expect(roundTripped.players, snapshot.players);
     });
   });
 }

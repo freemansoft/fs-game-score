@@ -98,6 +98,11 @@ void main() {
 
       test('should calculate correct total scores in JSON', () {
         final jsonString = players.toJson();
+        final decoded = jsonDecode(jsonString) as List;
+        expect((decoded[0] as Map<String, dynamic>)['totalScore'], 45);
+        expect((decoded[1] as Map<String, dynamic>)['totalScore'], 30);
+        expect((decoded[2] as Map<String, dynamic>)['totalScore'], 70);
+
         final rehydratedPlayers = Players.fromJson(jsonString);
 
         // Alice: 10 + 15 + 20 = 45

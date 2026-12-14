@@ -59,14 +59,12 @@ void main() {
 
     test('reach-target modes use the reachTargetHighlight end condition', () {
       // Every mode except the Tier-2 loser-threshold modes (Hearts).
-      for (final mode in [
-        GameMode.standard,
-        GameMode.phase10,
-        GameMode.frenchDriving,
-        GameMode.skyjo,
-        GameMode.golf,
-      ]) {
-        expect(rulesFor(mode).endCondition, EndCondition.reachTargetHighlight);
+      for (final mode in GameMode.values.where((m) => m != GameMode.hearts)) {
+        expect(
+          rulesFor(mode).endCondition,
+          EndCondition.reachTargetHighlight,
+          reason: '$mode',
+        );
       }
     });
 
@@ -109,20 +107,13 @@ void main() {
     });
 
     test('other modes offer 1..20 rounds and suggest 14', () {
-      for (final mode in [
-        GameMode.standard,
-        GameMode.phase10,
-        GameMode.frenchDriving,
-        GameMode.skyjo,
-        GameMode.hearts,
-        GameMode.rummy,
-        GameMode.uno,
-        GameMode.farkle,
-        GameMode.rummikub,
-      ]) {
+      // Every mode except Golf, which plays 9 or 18 holes.
+      for (final mode in GameMode.values.where((m) => m != GameMode.golf)) {
         final rules = rulesFor(mode);
-        expect(rules.roundOptions, [for (var i = 1; i <= 20; i++) i]);
-        expect(rules.suggestedMaxRounds, 14);
+        expect(rules.roundOptions, [
+          for (var i = 1; i <= 20; i++) i,
+        ], reason: '$mode');
+        expect(rules.suggestedMaxRounds, 14, reason: '$mode');
       }
     });
 

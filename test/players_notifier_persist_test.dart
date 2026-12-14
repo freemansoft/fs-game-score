@@ -65,7 +65,8 @@ void main() {
         ..updateScore(1, 0, 30);
       await drainPersist();
 
-      expect(recordingRepository.saveCount, greaterThan(0));
+      // The first edit starts a save; the other two coalesce into one more.
+      expect(recordingRepository.saveCount, 2);
       final loaded = recordingRepository.loadPlayers();
       expect(loaded, isNotNull);
       expect(loaded!.players[0].scores.roundScores[0], 10);
@@ -82,9 +83,11 @@ void main() {
         expect(recordingRepository.loadPlayers(), isNotNull);
 
         await notifier.prepareForSplashEntry();
+        final savesAfterClear = recordingRepository.saveCount;
         await drainPersist();
 
         expect(recordingRepository.loadPlayers(), isNull);
+        expect(recordingRepository.saveCount, savesAfterClear);
       },
     );
 
