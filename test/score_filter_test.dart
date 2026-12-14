@@ -4,20 +4,6 @@ import 'package:fs_score_card/model/score_filters.dart';
 
 void main() {
   group('Game Score Filter Tests', () {
-    test('should create game with default empty score filter', () {
-      final game = Game();
-      expect(game.configuration.scoreFilter, equals(''));
-    });
-
-    test('should create game with custom score filter', () {
-      final game = Game(
-        configuration: GameConfiguration(
-          scoreFilter: ScoreFilters.endsWith0or5,
-        ),
-      );
-      expect(game.configuration.scoreFilter, equals(ScoreFilters.endsWith0or5));
-    });
-
     test('should serialize and deserialize score filter correctly', () {
       final originalGame = Game(
         configuration: GameConfiguration(

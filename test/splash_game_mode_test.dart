@@ -1,15 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fs_score_card/l10n/app_localizations.dart';
+import 'package:fs_score_card/model/game.dart';
 import 'package:fs_score_card/presentation/splash_screen.dart';
 import 'package:fs_score_card/provider/prefs_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('game-mode dropdown offers Golf and Hearts', (tester) async {
-    // The splash lays its config controls out in a wide row; give the test a
-    // surface big enough to avoid the pre-existing narrow-viewport overflow.
+  Future<void> pumpSplash(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1400, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -17,7 +16,6 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-
     await tester.pumpWidget(
       ProviderScope(
         overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
@@ -29,67 +27,42 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
 
-    // Open the dropdown.
-    await tester.tap(find.byKey(SplashScreen.gameModeDropdownKey));
-    await tester.pumpAndSettle();
+  testWidgets('game-mode dropdown offers every GameMode', (tester) async {
+    await pumpSplash(tester);
 
-    expect(find.text('Golf'), findsWidgets);
-    expect(find.text('Hearts'), findsWidgets);
-  });
-
-  testWidgets('game-mode dropdown offers the Tier-3 reskins', (tester) async {
-    tester.view.physicalSize = const Size(1400, 2400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: [Locale('en')],
-          home: Scaffold(body: SplashScreen()),
-        ),
-      ),
+    final dropdown = tester.widget<DropdownButton<GameMode>>(
+      find.byKey(SplashScreen.gameModeDropdownKey),
     );
-    await tester.pumpAndSettle();
+    expect(dropdown.items!.map((item) => item.value), GameMode.values);
 
     await tester.tap(find.byKey(SplashScreen.gameModeDropdownKey));
     await tester.pumpAndSettle();
 
-    expect(find.text('Rummy'), findsWidgets);
-    expect(find.text('Uno'), findsWidgets);
-    expect(find.text('Farkle'), findsWidgets);
-    expect(find.text('Rummikub'), findsWidgets);
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    for (final label in [
+      l10n.gameModeStandard,
+      l10n.gameModePhase10,
+      l10n.gameModeFrenchDriving,
+      l10n.gameModeSkyjo,
+      l10n.gameModeGolf,
+      l10n.gameModeHearts,
+      l10n.gameModeRummy,
+      l10n.gameModeUno,
+      l10n.gameModeFarkle,
+      l10n.gameModeRummikub,
+      l10n.gameModeOhHell,
+      l10n.gameModeWizard,
+    ]) {
+      expect(find.text(label), findsWidgets, reason: label);
+    }
   });
 
   testWidgets('selecting Golf offers 9/18 rounds and defaults to 18', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1400, 2400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: [Locale('en')],
-          home: Scaffold(body: SplashScreen()),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await pumpSplash(tester);
 
     // Select Golf.
     await tester.tap(find.byKey(SplashScreen.gameModeDropdownKey));
@@ -111,56 +84,7 @@ void main() {
     expect(find.text('14'), findsNothing);
   });
 
-  testWidgets('game-mode dropdown offers Oh Hell and Wizard', (tester) async {
-    tester.view.physicalSize = const Size(1400, 2400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: [Locale('en')],
-          home: Scaffold(body: SplashScreen()),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(SplashScreen.gameModeDropdownKey));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Oh Hell'), findsWidgets);
-    expect(find.text('Wizard'), findsWidgets);
-  });
-
   group('switching modes on the splash screen', () {
-    Future<void> pumpSplash(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1400, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: [Locale('en')],
-            home: Scaffold(body: SplashScreen()),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-    }
-
     Future<void> selectMode(WidgetTester tester, String label) async {
       await tester.tap(find.byKey(SplashScreen.gameModeDropdownKey));
       await tester.pumpAndSettle();

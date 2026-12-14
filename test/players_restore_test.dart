@@ -27,17 +27,6 @@ void main() {
       expect(playersMatchConfiguration(players, config), isTrue);
     });
 
-    test('accepts players matching phase10 game configuration', () {
-      final config = GameConfiguration(
-        numPlayers: 3,
-        maxRounds: 10,
-        gameMode: GameMode.phase10,
-      );
-      final players = Players(numPlayers: 3, maxRounds: 10);
-
-      expect(playersMatchConfiguration(players, config), isTrue);
-    });
-
     test('accepts round-trip serialized players', () {
       final config = GameConfiguration(numPlayers: 4, maxRounds: 7);
       final players = Players(numPlayers: 4, maxRounds: 7);

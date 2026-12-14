@@ -5,346 +5,191 @@ import 'package:fs_score_card/presentation/player_round/round_score_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  group('RoundScoreField Score Filter Validation Tests', () {
-    setUp(() {
-      // Setup for tests
-    });
+  final l10n = lookupAppLocalizations(const Locale('en'));
 
-    Widget createTestWidget({String scoreFilter = '', int? initialScore}) {
-      return MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [
-          Locale('en'), // English
-        ],
-        home: Scaffold(
-          body: RoundScoreField(
-            score: initialScore,
-            onChanged: (score) {
-              // Score changed callback
-            },
-            scoreFilter: scoreFilter,
-          ),
+  /// Values passed to `onChanged`, in order.
+  late List<int?> changes;
+
+  /// Number of times `onSubmitted` fired.
+  late int submits;
+
+  setUp(() {
+    changes = [];
+    submits = 0;
+  });
+
+  Widget createTestWidget({
+    String scoreFilter = ScoreFilters.none,
+    bool allowNegative = false,
+  }) {
+    return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: const [Locale('en')],
+      home: Scaffold(
+        body: RoundScoreField(
+          score: null,
+          onChanged: changes.add,
+          onSubmitted: () => submits++,
+          scoreFilter: scoreFilter,
+          allowNegative: allowNegative,
         ),
-        //debugShowCheckedModeBanner: false,
-      );
-    }
+      ),
+    );
+  }
 
-    group('Score Filter: Any Score (Empty String)', () {
-      testWidgets('should accept any valid number', (tester) async {
-        // be explicit about the test parameters
-        // ignore: avoid_redundant_argument_values
-        await tester.pumpWidget(createTestWidget(scoreFilter: ''));
+  Finder errorText() => find.text(l10n.invalidScoreForRound);
 
-        // Enter various numbers
-        await tester.enterText(find.byType(TextFormField), '7');
-        await tester.pump();
+  bool fieldHasFocus(WidgetTester tester) =>
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus;
 
-        // Should accept any number when no filter is set
-        expect(find.text('7'), findsOneWidget);
-        expect(find.byType(TextFormField), findsOneWidget);
-      });
+  group('RoundScoreField score filter validation', () {
+    testWidgets('no filter accepts any number without an error', (
+      tester,
+    ) async {
+      await tester.pumpWidget(createTestWidget());
 
-      testWidgets('should accept numbers ending in 0 or 5', (tester) async {
-        // be explicit about the test parameters
-        // ignore: avoid_redundant_argument_values
-        await tester.pumpWidget(createTestWidget(scoreFilter: ''));
+      await tester.enterText(find.byType(TextFormField), '7');
+      await tester.pump();
 
-        // Enter numbers ending in 0 or 5
-        await tester.enterText(find.byType(TextFormField), '10');
-        await tester.pump();
-        expect(find.text('10'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '15');
-        await tester.pump();
-        expect(find.text('15'), findsOneWidget);
-      });
+      expect(errorText(), findsNothing);
+      expect(changes, [7]);
     });
 
-    group('Score Filter: Numbers Ending in 0 or 5', () {
-      testWidgets('should accept valid scores ending in 0 or 5', (
-        tester,
-      ) async {
+    testWidgets(
+      'invalid value shows the error and skips onChanged; valid value clears '
+      'it and reports the score',
+      (tester) async {
         await tester.pumpWidget(
           createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
         );
 
-        // Test single digits ending in 0 or 5
-        await tester.enterText(find.byType(TextFormField), '0');
+        await tester.enterText(find.byType(TextFormField), '7');
         await tester.pump();
-        expect(find.text('0'), findsOneWidget);
 
-        await tester.enterText(find.byType(TextFormField), '5');
-        await tester.pump();
-        expect(find.text('5'), findsOneWidget);
+        expect(errorText(), findsOneWidget);
+        expect(changes, isEmpty);
 
-        // Test double digits ending in 0 or 5
         await tester.enterText(find.byType(TextFormField), '10');
         await tester.pump();
-        expect(find.text('10'), findsOneWidget);
 
-        await tester.enterText(find.byType(TextFormField), '15');
-        await tester.pump();
-        expect(find.text('15'), findsOneWidget);
+        expect(errorText(), findsNothing);
+        expect(changes, [10]);
+      },
+    );
 
-        await tester.enterText(find.byType(TextFormField), '20');
-        await tester.pump();
-        expect(find.text('20'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '25');
-        await tester.pump();
-        expect(find.text('25'), findsOneWidget);
-
-        // Test larger numbers ending in 0 or 5
-        await tester.enterText(find.byType(TextFormField), '100');
-        await tester.pump();
-        expect(find.text('100'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '105');
-        await tester.pump();
-        expect(find.text('105'), findsOneWidget);
-      });
-
-      testWidgets('should reject invalid scores not ending in 0 or 5', (
-        tester,
-      ) async {
-        await tester.pumpWidget(
-          createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
-        );
-
-        // Test single digits not ending in 0 or 5
-        await tester.enterText(find.byType(TextFormField), '1');
-        await tester.pump();
-        expect(find.text('1'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '2');
-        await tester.pump();
-        expect(find.text('2'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '3');
-        await tester.pump();
-        expect(find.text('3'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '4');
-        await tester.pump();
-        expect(find.text('4'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '6');
-        await tester.pump();
-        expect(find.text('6'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '7');
-        await tester.pump();
-        expect(find.text('7'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '8');
-        await tester.pump();
-        expect(find.text('8'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '9');
-        await tester.pump();
-        expect(find.text('9'), findsOneWidget);
-
-        // Test double digits not ending in 0 or 5
-        await tester.enterText(find.byType(TextFormField), '11');
-        await tester.pump();
-        expect(find.text('11'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '12');
-        await tester.pump();
-        expect(find.text('12'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '13');
-        await tester.pump();
-        expect(find.text('13'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '14');
-        await tester.pump();
-        expect(find.text('14'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '16');
-        await tester.pump();
-        expect(find.text('16'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '17');
-        await tester.pump();
-        expect(find.text('17'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '18');
-        await tester.pump();
-        expect(find.text('18'), findsOneWidget);
-
-        await tester.enterText(find.byType(TextFormField), '19');
-        await tester.pump();
-        expect(find.text('19'), findsOneWidget);
-      });
-
-      testWidgets('should allow valid score after invalid', (tester) async {
-        await tester.pumpWidget(
-          createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
-        );
-
-        // Enter invalid score
-        await tester.enterText(find.byType(TextFormField), '7');
-        await tester.pump();
-        expect(find.text('7'), findsOneWidget);
-
-        // Enter valid score
-        await tester.enterText(find.byType(TextFormField), '10');
-        await tester.pump();
-        expect(find.text('10'), findsOneWidget);
-      });
-
-      testWidgets('should allow clearing field', (tester) async {
-        await tester.pumpWidget(
-          createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
-        );
-
-        // Enter invalid score
-        await tester.enterText(find.byType(TextFormField), '7');
-        await tester.pump();
-        expect(find.text('7'), findsOneWidget);
-
-        // Clear field
-        await tester.enterText(find.byType(TextFormField), '');
-        await tester.pump();
-        expect(find.text(''), findsOneWidget);
-      });
-    });
-
-    group('Field Behavior Tests', () {
-      testWidgets('should prevent focus from leaving with invalid score', (
-        tester,
-      ) async {
-        await tester.pumpWidget(
-          createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
-        );
-
-        // Enter invalid score
-        await tester.enterText(find.byType(TextFormField), '7');
-        await tester.pump();
-        expect(find.text('7'), findsOneWidget);
-
-        // Try to submit (press Enter)
-        await tester.testTextInput.receiveAction(TextInputAction.done);
-        await tester.pump();
-
-        // Field should still show the invalid score
-        expect(find.text('7'), findsOneWidget);
-      });
-
-      testWidgets(
-        'should prevent focus from leaving field with invalid score',
-        (tester) async {
-          await tester.pumpWidget(
-            createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
-          );
-
-          // Enter invalid score
-          await tester.enterText(find.byType(TextFormField), '7');
-          await tester.pump();
-          expect(find.text('7'), findsOneWidget);
-
-          // Try to tap outside the field to lose focus
-          await tester.tap(find.byType(Scaffold));
-          await tester.pump();
-
-          // Field should still have focus and show the invalid score
-          expect(find.text('7'), findsOneWidget);
-        },
+    testWidgets('clearing an invalid value removes the error', (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
       );
 
-      testWidgets('should allow submission when score is valid', (
-        tester,
-      ) async {
-        await tester.pumpWidget(
-          createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
-        );
+      await tester.enterText(find.byType(TextFormField), '7');
+      await tester.pump();
+      expect(errorText(), findsOneWidget);
 
-        // Enter valid score
-        await tester.enterText(find.byType(TextFormField), '15');
-        await tester.pump();
-        expect(find.text('15'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), '');
+      await tester.pump();
 
-        // Submit (press Enter)
-        await tester.testTextInput.receiveAction(TextInputAction.done);
-        await tester.pump();
-
-        // Score should remain
-        expect(find.text('15'), findsOneWidget);
-      });
+      expect(errorText(), findsNothing);
+      expect(changes, isEmpty);
     });
-    group('Negative Score Input Tests', () {
-      Widget createNegativeTestWidget({
-        bool allowNegative = false,
-        int? initialScore,
-      }) {
-        return MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: const [Locale('en')],
-          home: Scaffold(
-            body: RoundScoreField(
-              score: initialScore,
-              onChanged: (score) {},
-              allowNegative: allowNegative,
-            ),
-          ),
-        );
-      }
 
-      testWidgets('should accept negative scores when allowNegative is true', (
-        tester,
-      ) async {
-        await tester.pumpWidget(createNegativeTestWidget(allowNegative: true));
-
-        await tester.enterText(find.byType(TextFormField), '-10');
-        await tester.pump();
-
-        // The text should be accepted including the minus sign
-        expect(find.text('-10'), findsOneWidget);
-      });
-
-      testWidgets(
-        'should accept just a minus sign when allowNegative is true',
-        (tester) async {
-          await tester.pumpWidget(
-            createNegativeTestWidget(allowNegative: true),
-          );
-
-          await tester.enterText(find.byType(TextFormField), '-');
-          await tester.pump();
-
-          // A lone minus sign should be accepted (user is still typing)
-          expect(find.text('-'), findsOneWidget);
-        },
+    testWidgets('submitting an invalid value keeps focus and skips callbacks', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
       );
 
-      testWidgets('should filter out minus sign when allowNegative is false', (
-        tester,
-      ) async {
-        await tester.pumpWidget(
-          // be explicit about the test parameters
-          // ignore: avoid_redundant_argument_values
-          createNegativeTestWidget(allowNegative: false),
-        );
+      await tester.enterText(find.byType(TextFormField), '7');
+      await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
 
-        await tester.enterText(find.byType(TextFormField), '-10');
-        await tester.pump();
+      expect(submits, 0);
+      expect(changes, isEmpty);
+      expect(fieldHasFocus(tester), isTrue);
+      expect(errorText(), findsWidgets);
 
-        // The minus sign should be filtered out, leaving only digits
-        expect(find.text('10'), findsOneWidget);
-      });
+      // Let the "invalid score" SnackBar time out.
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+    });
 
-      testWidgets('should filter out minus sign with default allowNegative', (
-        tester,
-      ) async {
-        await tester.pumpWidget(createNegativeTestWidget());
+    testWidgets('submitting a valid value reports it and calls onSubmitted', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
+      );
 
-        await tester.enterText(find.byType(TextFormField), '-25');
-        await tester.pump();
+      await tester.enterText(find.byType(TextFormField), '15');
+      await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
 
-        // Default allowNegative is false, minus should be filtered
-        expect(find.text('25'), findsOneWidget);
-      });
+      expect(submits, 1);
+      // Once from typing, once from submit.
+      expect(changes, [15, 15]);
+      expect(fieldHasFocus(tester), isFalse);
+    });
+
+    testWidgets('leaving a field with an invalid value refocuses it and shows '
+        'a SnackBar', (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(scoreFilter: ScoreFilters.endsWith0or5),
+      );
+
+      await tester.enterText(find.byType(TextFormField), '7');
+      await tester.pump();
+
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump(); // focus listener's post-frame callback
+      await tester.pump(); // SnackBar is built
+
+      expect(fieldHasFocus(tester), isTrue);
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text(l10n.invalidScoreForRound),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+    });
+  });
+
+  group('RoundScoreField negative input', () {
+    testWidgets('accepts negative scores when allowNegative is true', (
+      tester,
+    ) async {
+      await tester.pumpWidget(createTestWidget(allowNegative: true));
+
+      await tester.enterText(find.byType(TextFormField), '-10');
+      await tester.pump();
+
+      expect(find.text('-10'), findsOneWidget);
+      expect(changes, [-10]);
+    });
+
+    testWidgets('accepts a lone minus sign while typing', (tester) async {
+      await tester.pumpWidget(createTestWidget(allowNegative: true));
+
+      await tester.enterText(find.byType(TextFormField), '-');
+      await tester.pump();
+
+      // The partial input stays and is not reported as a score.
+      expect(find.text('-'), findsOneWidget);
+      expect(changes, isEmpty);
+    });
+
+    testWidgets('filters out the minus sign by default', (tester) async {
+      await tester.pumpWidget(createTestWidget());
+
+      await tester.enterText(find.byType(TextFormField), '-25');
+      await tester.pump();
+
+      expect(find.text('25'), findsOneWidget);
+      expect(changes, [25]);
     });
   });
 }
