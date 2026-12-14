@@ -29,9 +29,9 @@ Always use **`fvm flutter`** per [CLAUDE.md](../../../CLAUDE.md).
 ### `gameSyncHostProvider` (`lib/provider/game_sync_host_provider.dart`)
 
 - **Reads** game + players notifiers; does **not** own game state.
-- **`startHosting()`** → `resolveLiveSyncAppVersion(game)` → `startGameSyncHost(initialSnapshot, pin, requiredAppVersion)`.
+- **`startHosting()`** → `resolveLiveSyncAppVersion(game)` → `GameSyncHostBackend.start(initialSnapshot, pin, requiredAppVersion)` (via `gameSyncHostBackendProvider`; defaults to `startGameSyncHost`).
 - Unknown version → `errorMessage: 'live_sync_app_version_unknown'`.
-- Listens to game/players → **`broadcastCurrentState()`** (`revision++`, `broadcastGameSyncSnapshot`).
+- Listens to game/players → **`broadcastCurrentState()`** (`revision++`, `GameSyncHostBackend.broadcast`).
 - Snapshot **`hostDeviceName`** = `liveSyncConnectionLabel(gameId:, hostIp:)` — short game ID or LAN IP, **never** `Platform.localHostname`.
 - **`stopHosting()`** on dispose, new game, or leaving score table (`score_table_screen`, `new_game_control`).
 
@@ -71,6 +71,8 @@ Adding **`GameMode` values (Golf, Hearts)** was non-breaking — new values in t
 ---
 
 ## Handshake and validation
+
+Host admission is `gameSyncHelloReply()` (`game_sync_protocol.dart`), called from `_handleHostClient`.
 
 1. Spectator sends **`hello`**: `{ pin, appVersion, spectatorName }`.
 2. Host validates **6-digit PIN** → else `reject` / `wrongPin` (`gameSyncRejectWrongPin`).
@@ -119,6 +121,8 @@ L10n: `liveConnectionConnected`, `liveConnectionConnectedOnly`, `liveConnectionW
 | ----------------------------------------------- | ------------------------------------------------------------------------------- |
 | Protocol, version, QR, mapper, labels, platform | `test/game_sync_*.dart`                                                         |
 | Provider/widget                                 | Override **`gameSyncTransportFactoryProvider`** → `() => FakeGameSyncTransport` |
+| Host provider                                   | Override **`gameSyncHostBackendProvider`** with a recording fake                |
+| Host hello admission                            | Unit-test **`gameSyncHelloReply()`**                                            |
 | Persist                                         | Spectator snapshots **must not** touch `SharedPreferences`                      |
 
 See **`fs-game-score-testing-workflow`** for integration and fake transport patterns.

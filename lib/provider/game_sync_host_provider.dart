@@ -48,6 +48,33 @@ class GameSyncHostState {
   }
 }
 
+/// Host-side LAN operations used by [GameSyncHostNotifier].
+///
+/// Defaults to the WebSocket server + mDNS functions in `game_sync_lan.dart`.
+/// Override [gameSyncHostBackendProvider] in tests with a recording fake.
+class GameSyncHostBackend {
+  const new();
+
+  Future<GameSyncHostSession> start({
+    required GameSyncSnapshot initialSnapshot,
+    required String pin,
+    required String requiredAppVersion,
+  }) => startGameSyncHost(
+    initialSnapshot: initialSnapshot,
+    pin: pin,
+    requiredAppVersion: requiredAppVersion,
+  );
+
+  void broadcast(GameSyncSnapshot snapshot) =>
+      broadcastGameSyncSnapshot(snapshot);
+
+  Future<void> stop() => stopGameSyncHost();
+}
+
+final gameSyncHostBackendProvider = Provider<GameSyncHostBackend>(
+  (ref) => const GameSyncHostBackend(),
+);
+
 final gameSyncHostProvider =
     NotifierProvider<GameSyncHostNotifier, GameSyncHostState>(
       GameSyncHostNotifier.new,
@@ -57,8 +84,13 @@ class GameSyncHostNotifier extends Notifier<GameSyncHostState> {
   ProviderSubscription<Game>? _gameSub;
   ProviderSubscription<Players>? _playersSub;
 
+  /// Read once in [build]: `_stopHosting` also runs from `onDispose`, where
+  /// `ref.read` is not allowed.
+  late GameSyncHostBackend _backend;
+
   @override
   GameSyncHostState build() {
+    _backend = ref.read(gameSyncHostBackendProvider);
     ref.onDispose(_stopHosting);
     return const GameSyncHostState.idle();
   }
@@ -82,7 +114,7 @@ class GameSyncHostNotifier extends Notifier<GameSyncHostState> {
       hostDeviceName: liveSyncConnectionLabel(gameId: game.gameId),
     );
     try {
-      final session = await startGameSyncHost(
+      final session = await _backend.start(
         initialSnapshot: snapshot,
         pin: pin,
         requiredAppVersion: requiredAppVersion,
@@ -110,7 +142,7 @@ class GameSyncHostNotifier extends Notifier<GameSyncHostState> {
     _playersSub?.close();
     _gameSub = null;
     _playersSub = null;
-    await stopGameSyncHost();
+    await _backend.stop();
   }
 
   void _attachListeners() {
@@ -138,7 +170,7 @@ class GameSyncHostNotifier extends Notifier<GameSyncHostState> {
         hostIp: state.session?.hostIp,
       ),
     );
-    broadcastGameSyncSnapshot(snapshot);
+    _backend.broadcast(snapshot);
     state = state.copyWith(revision: nextRevision);
   }
 }

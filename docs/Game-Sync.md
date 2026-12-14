@@ -26,11 +26,11 @@ For the architecture, sequence diagram, and design intent (why host/spectator ar
 
 **Lifecycle:**
 
-1. **`startHosting()`** — Reads current `gameNotifierProvider` and `playersNotifierProvider`, resolves app version via `resolveLiveSyncAppVersion(game)`, builds initial `GameSyncSnapshot` (revision `1`), calls `startGameSyncHost()` in `game_sync_lan_io.dart`.
+1. **`startHosting()`** — Reads current `gameNotifierProvider` and `playersNotifierProvider`, resolves app version via `resolveLiveSyncAppVersion(game)`, builds initial `GameSyncSnapshot` (revision `1`), calls `GameSyncHostBackend.start()` from `gameSyncHostBackendProvider` (defaults to `startGameSyncHost()` in `game_sync_lan_io.dart`).
 2. If app version is unknown, sets `errorMessage: 'live_sync_app_version_unknown'` (localized in `LiveShareControl`).
-3. On success, attaches `ref.listen` on game and players notifiers; any change calls **`broadcastCurrentState()`** (increments revision, `snapshotFromGame`, `broadcastGameSyncSnapshot`).
+3. On success, attaches `ref.listen` on game and players notifiers; any change calls **`broadcastCurrentState()`** (increments revision, `snapshotFromGame`, `GameSyncHostBackend.broadcast` → `broadcastGameSyncSnapshot`).
 4. Snapshot **`hostDeviceName`** is set via `liveSyncConnectionLabel()` — short **game ID** prefix (preferred) or host **LAN IP** from `GameSyncHostSession.hostIp`. Do **not** use `Platform.localHostname` (often `localhost`).
-5. **`stopHosting()`** — Closes listeners, `stopGameSyncHost()` (stops mDNS + WebSocket server).
+5. **`stopHosting()`** — Closes listeners, `GameSyncHostBackend.stop()` → `stopGameSyncHost()` (stops mDNS + WebSocket server).
 
 **Stopped automatically when:** leaving score table (`score_table_screen`), or starting a new game (`new_game_control`).
 
@@ -50,6 +50,14 @@ For the architecture, sequence diagram, and design intent (why host/spectator ar
 **On connection failure:** `clearGame` for `idle`, `wrongPin`, `versionMismatch`, and `hostClosed` so stale scores are not shown.
 
 **Does not** call `gameRepositoryProvider` or `playersRepositoryProvider`; mirrored models exist only in spectator state for `/live-spectator` and read-only score table mode.
+
+### `gameSyncHostBackendProvider`
+
+Returns a `GameSyncHostBackend` (`start` / `broadcast` / `stop`) that forwards to the LAN functions in `game_sync_lan.dart`. The host notifier reads it once in `build()`. Override in tests with a recording fake so hosting runs without a WebSocket server or mDNS:
+
+```dart
+gameSyncHostBackendProvider.overrideWithValue(fakeBackend),
+```
 
 ### `gameSyncTransportFactoryProvider`
 
@@ -77,7 +85,7 @@ JSON messages over WebSocket. Types: `hello`, `welcome`, `reject`, `snapshot`, `
 
 ## Handshake and validation
 
-Admission runs on the **host** WebSocket handler (`_handleHostClient` in `game_sync_lan_io.dart`). Order matters:
+Admission runs on the **host** WebSocket handler (`_handleHostClient` in `game_sync_lan_io.dart`), which sends the reply from the pure `gameSyncHelloReply()` in `game_sync_protocol.dart`. Order matters:
 
 1. **PIN** — Spectator `hello` must include a 6-digit PIN matching the host session (`isValidGameSyncPin` + equality with `_hostPin`). On failure: `reject` with `gameSyncRejectWrongPin` (`wrong_pin`), socket closed → spectator `GameSyncConnectionState.wrongPin`.
 
@@ -173,6 +181,8 @@ Platform gates: `canHostLiveSync` / `canJoinLiveSync` in `game_sync_platform.dar
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Protocol / version / QR / mapper / connection labels | Unit tests in `test/game_sync_*.dart`                                                                                                             |
 | Widget / provider tests                              | Override `gameSyncTransportFactoryProvider` with `() => FakeGameSyncTransport`; set `pinAccepted`, `appVersionAccepted`, `expectedHostAppVersion` |
+| Host provider                                        | Override `gameSyncHostBackendProvider` with a recording fake (`test/game_sync_host_provider_test.dart`)                                           |
+| Host hello admission                                 | Unit-test `gameSyncHelloReply()` (`test/game_sync_hello_reply_test.dart`)                                                                         |
 | E2E LAN + mDNS                                       | Two physical devices, same Wi-Fi; emulators use manual `ws://` URL (`kDebugMode` on join screen)                                                  |
 
 **Do not** persist spectator snapshots to prefs. **Do not** write scores through spectator providers into host notifiers.

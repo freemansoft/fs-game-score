@@ -139,43 +139,19 @@ Future<void> _handleHostClient(WebSocketChannel channel) async {
       }
       switch (message.type) {
         case GameSyncMessageType.hello:
-          if (!isValidGameSyncPin(message.pin) || message.pin != _hostPin) {
-            channel.sink.add(
-              encodeGameSyncMessage(
-                const GameSyncMessage(
-                  type: GameSyncMessageType.reject,
-                  reason: gameSyncRejectWrongPin,
-                ),
-              ),
-            );
-            await channel.sink.close();
-            return;
-          }
-          if (!gameSyncAppVersionsMatch(
-            _hostRequiredAppVersion,
-            message.appVersion,
-          )) {
-            channel.sink.add(
-              encodeGameSyncMessage(
-                const GameSyncMessage(
-                  type: GameSyncMessageType.reject,
-                  reason: gameSyncRejectVersionMismatch,
-                ),
-              ),
-            );
+          final reply = gameSyncHelloReply(
+            hello: message,
+            hostPin: _hostPin,
+            requiredAppVersion: _hostRequiredAppVersion,
+          );
+          if (reply.type == GameSyncMessageType.reject) {
+            channel.sink.add(encodeGameSyncMessage(reply));
             await channel.sink.close();
             return;
           }
           admitted = true;
           _hostClients.add(channel);
-          channel.sink.add(
-            encodeGameSyncMessage(
-              GameSyncMessage(
-                type: GameSyncMessageType.welcome,
-                appVersion: _hostRequiredAppVersion,
-              ),
-            ),
-          );
+          channel.sink.add(encodeGameSyncMessage(reply));
           final snapshot = _latestSnapshot;
           if (snapshot != null) {
             channel.sink.add(
