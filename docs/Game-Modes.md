@@ -27,7 +27,7 @@ For modes and games the app could support in the future, see the **[Game-Modes-R
 
 Each mode's behavior — round-input style, whether negative scores are allowed, whether phases are collected, and the suggested score filter and end-game target — is declared once in a **`GameRules` descriptor** (`lib/model/game_rules.dart`, returned by `rulesFor(GameMode)`). The `GameConfiguration` getters (`numPhases`, `allowNegativeScores`, `enablePhases`) delegate to it, and the splash screen and round editors read from it rather than branching on the mode.
 
-The game sheet displays each player's per-round score in the round cell and a calculated **Total** column (sum of round scores). Player names appear in the Total column. In the low-score-wins modes (Golf, Hearts) the current leader — the player with the **lowest** total — is marked in the Total column.
+The game sheet displays each player's per-round score in the round cell and a calculated **Total** column (sum of round scores). Player names appear in the Total column. In the low-score-wins modes (Golf, Hearts) the current leader — the player with the **lowest** total — is marked in the Total column. The leader is decided only by rounds that **every** player has scored, so a player who hasn't entered the current round yet doesn't look artificially low; no one is marked until the first round is complete.
 
 ## Standard Mode
 
