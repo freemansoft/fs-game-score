@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   integration_test_mac:
@@ -25,21 +26,26 @@ jobs:
         run: flutter pub get
 
       - name: Enable macOS desktop support
-        # This step is crucial to allow Flutter to run on the Windows VM
-        run: flutter config --enable-macos-desktop --enable-ios
+        run: flutter config --enable-macos-desktop
+
+      # The checked-in Xcode project signs with the "Apple Development"
+      # certificate of the developer's team, which CI runners don't have, and
+      # `flutter build macos` has no --no-codesign option. Switch the Runner
+      # target to ad-hoc signing ("Sign to Run Locally") for this CI run only.
+      - name: Use ad-hoc code signing
+        run: |
+          sed -i '' \
+            -e 's/"CODE_SIGN_IDENTITY\[sdk=macosx\*\]" = "Apple Development";/"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";/' \
+            -e 's/DEVELOPMENT_TEAM = [A-Z0-9]*;/DEVELOPMENT_TEAM = "";/' \
+            -e 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/' \
+            macos/Runner.xcodeproj/project.pbxproj
+          grep -nE 'CODE_SIGN_IDENTITY|CODE_SIGN_STYLE|DEVELOPMENT_TEAM' \
+            macos/Runner.xcodeproj/project.pbxproj
 
       - name: Build the macOS desktop application
-        # While not strictly required for running the test command, this ensures the desktop environment is ready
+        # Not strictly required before `flutter test`, but fails fast and
+        # clearly if the build or signing is broken.
         run: flutter build macos --debug
 
-      # - name: Build macOS app without code signing
-      #   run: |
-      #     # Change directory to the macos folder within your project
-      #     cd macos
-
-      #     # Run xcodebuild command to build the app and disable code signing
-      #     xcodebuild build -workspace Runner.xcworkspace -scheme Runner -configuration Release CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGN_ENTITLEMENTS="" CODE_SIGNING_ALLOWED="NO"
-
       - name: Run integration tests
-        # The 'flutter test integration_test/' command automatically detects and runs tests using the desktop runner
         run: flutter test -d macos ./integration_test/app_test.dart
