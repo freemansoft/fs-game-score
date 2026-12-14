@@ -59,6 +59,8 @@
   "gameModeWizard": "Wizard",
   "bidLabel": "Annonce",
   "tricksTakenLabel": "Plis réalisés",
+  "bidFieldSemanticsLabel": "Nombre de plis annoncés",
+  "tricksTakenFieldSemanticsLabel": "Nombre de plis réalisés",
   "playerLeaderLabel": "Le joueur {playerNumber} est en tête",
   "@gameModeSkyjo": {
     "description": "Skyjo game mode option"

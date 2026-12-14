@@ -92,6 +92,14 @@
   "@tricksTakenLabel": {
     "description": "Label for the tricks-taken input in the bid/tricks round editor"
   },
+  "bidFieldSemanticsLabel": "Number of tricks bid",
+  "@bidFieldSemanticsLabel": {
+    "description": "Screen-reader label for the bid input in the bid/tricks round editor"
+  },
+  "tricksTakenFieldSemanticsLabel": "Number of tricks taken",
+  "@tricksTakenFieldSemanticsLabel": {
+    "description": "Screen-reader label for the tricks-taken input in the bid/tricks round editor"
+  },
   "playerLeaderLabel": "Player {playerNumber} is leading",
   "@playerLeaderLabel": {
     "description": "Screen-reader label announced on the leading player's total cell",

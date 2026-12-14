@@ -70,4 +70,18 @@ void main() {
     expect(latest?.bid, 2);
     expect(latest?.tricksTaken, isNull);
   });
+
+  testWidgets('bid and tricks fields expose semantics labels', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(wrap((_) {}));
+    expect(
+      find.bySemanticsLabel(RegExp('Number of tricks bid')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('Number of tricks taken')),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
 }

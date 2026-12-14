@@ -68,24 +68,30 @@ class _BidTricksRoundPanelState extends State<BidTricksRoundPanel> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: TextField(
-                key: BidTricksRoundPanel.bidFieldKey,
-                controller: _bidController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(labelText: l10n.bidLabel),
-                onChanged: (_) => _emit(),
+              child: Semantics(
+                label: l10n.bidFieldSemanticsLabel,
+                child: TextField(
+                  key: BidTricksRoundPanel.bidFieldKey,
+                  controller: _bidController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(labelText: l10n.bidLabel),
+                  onChanged: (_) => _emit(),
+                ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: TextField(
-                key: BidTricksRoundPanel.tricksFieldKey,
-                controller: _tricksController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(labelText: l10n.tricksTakenLabel),
-                onChanged: (_) => _emit(),
+              child: Semantics(
+                label: l10n.tricksTakenFieldSemanticsLabel,
+                child: TextField(
+                  key: BidTricksRoundPanel.tricksFieldKey,
+                  controller: _tricksController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(labelText: l10n.tricksTakenLabel),
+                  onChanged: (_) => _emit(),
+                ),
               ),
             ),
           ],

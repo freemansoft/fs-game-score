@@ -82,6 +82,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tricksTakenLabel => 'Plis réalisés';
 
   @override
+  String get bidFieldSemanticsLabel => 'Nombre de plis annoncés';
+
+  @override
+  String get tricksTakenFieldSemanticsLabel => 'Nombre de plis réalisés';
+
+  @override
   String playerLeaderLabel(int playerNumber) {
     return 'Le joueur $playerNumber est en tête';
   }

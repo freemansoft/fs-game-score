@@ -82,6 +82,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tricksTakenLabel => 'Tricks taken';
 
   @override
+  String get bidFieldSemanticsLabel => 'Number of tricks bid';
+
+  @override
+  String get tricksTakenFieldSemanticsLabel => 'Number of tricks taken';
+
+  @override
   String playerLeaderLabel(int playerNumber) {
     return 'Player $playerNumber is leading';
   }
