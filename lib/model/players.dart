@@ -50,15 +50,31 @@ class Players {
 
   /// Indices of the player(s) currently winning under [dir]:
   /// the minimum ([WinDirection.lowestWins]) or maximum total. Ties return
-  /// all matching indices. Returns an empty list until at least one score
-  /// has been entered, so a fresh 0–0 board highlights no one.
+  /// all matching indices.
+  ///
+  /// Totals count only rounds that **every** player has scored, so a player
+  /// who has not entered a round yet does not look artificially low (an
+  /// unscored round would otherwise count as 0, the best lowest-wins score).
+  /// Returns an empty list until at least one round is complete.
   List<int> leaderIndices(WinDirection dir) {
-    final anyScore = players.any(
-      (p) => p.scores.roundScores.any((s) => s != null),
-    );
-    if (players.isEmpty || !anyScore) return const [];
+    if (players.isEmpty) return const [];
 
-    final totals = players.map((p) => p.totalScore).toList();
+    final roundCount = players
+        .map((p) => p.scores.roundScores.length)
+        .reduce((a, b) => a < b ? a : b);
+    final completedRounds = [
+      for (var r = 0; r < roundCount; r++)
+        if (players.every((p) => p.scores.roundScores[r] != null)) r,
+    ];
+    if (completedRounds.isEmpty) return const [];
+
+    final totals = [
+      for (final p in players)
+        completedRounds.fold<int>(
+          0,
+          (sum, r) => sum + p.scores.roundScores[r]!,
+        ),
+    ];
     final extreme = dir == WinDirection.lowestWins
         ? totals.reduce((a, b) => a < b ? a : b)
         : totals.reduce((a, b) => a > b ? a : b);

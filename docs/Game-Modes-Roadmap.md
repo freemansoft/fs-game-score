@@ -80,7 +80,8 @@ These two were chosen as the first game-facing priority because trick-taking car
 
 - **Unlocks:** Hearts, Golf (card game), dominoes (Muggins / Mexican Train), Rummy scored to a penalty target. Golf the sport is par-relative scoring, which is [Tier 4](#tier-4--stretch-capabilities).
 - **What `loserThreshold` does today:** it is metadata. No code reads it at runtime, so a Hearts player crossing 100 gets the same bold + italic style every mode uses; nothing ends the game, locks rounds, or announces a winner. The spec kept a game-over banner, auto-lock at the threshold, and ranking beyond first place out of scope. Those are the natural follow-ups if the "game ends" half of the flag is to mean something.
-- **Open question:** Golf's descriptor rejects negative scores, yet several card-Golf variants score jokers or pairs below zero. Confirm whether that is intended.
+- **Future — negative Golf scores:** Golf's descriptor sets `allowNegativeScores: false`, but many card-Golf variants score cards below zero (for example jokers or 2s at −2). Today the score field strips the minus sign, so typing `-2` silently stores `2`, which can change the leader in a lowest-wins game. Allowing negatives is a one-field descriptor change. It also rules out treating `0` as "not played", because `0` is a legitimate card-Golf score; unplayed rounds stay `null`.
+- **Future — players who drop out:** the leader marker counts only rounds every player has scored, so a player who stops playing freezes the marker at the last round they entered. The app has no way to remove or retire a player mid-game. The workaround is to keep entering a filler score for the dropped player: a high score such as 100 in a lowest-wins game like Golf, so they can't lead, or 0 in a highest-wins game. A "player is out" state that the leader calculation skips would remove the need for filler scores.
 
 ### Tier 3 — easy reskins (little new machinery)
 
@@ -135,8 +136,9 @@ Read together, the tiers suggest this order for the remaining work:
 1. **D1** — a correctness bug in modes that already ship.
 2. **Move the bidding formula onto the descriptor** — before any further bidding variant, so Spades and friends add data rather than enum cases.
 3. **Tier 1B teams, with bags** — the largest remaining unlock (Spades, Euchre, Pinochle, Bridge, Canasta, Rook), and likely the first change whose wire impact is not purely additive (older spectators would show per-player totals for a team game).
-4. **Loser-threshold follow-ups** — a game-over state and auto-lock, if Hearts and future penalty-target games should actually end.
-5. **Tier 4**, then **Tier 5** — each needs the most new machinery, and Tier 5 needs its collaboration model decided first.
+4. **Negative Golf scores** — a one-field descriptor change; see [Tier 2](#tier-2--high-leverage-smaller).
+5. **Loser-threshold follow-ups** — a game-over state and auto-lock, if Hearts and future penalty-target games should actually end.
+6. **Tier 4**, then **Tier 5** — each needs the most new machinery, and Tier 5 needs its collaboration model decided first.
 
 ## Architectural note
 
