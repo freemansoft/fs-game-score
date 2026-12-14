@@ -167,3 +167,31 @@ bool gameSyncAppVersionsMatch(String? hostVersion, String? spectatorVersion) {
   }
   return hostMajor == spectatorMajor;
 }
+
+/// The host's reply to a spectator [hello]: `reject` with
+/// [gameSyncRejectWrongPin] or [gameSyncRejectVersionMismatch], or `welcome`
+/// carrying the host's [requiredAppVersion].
+///
+/// The PIN is checked before the app major version.
+GameSyncMessage gameSyncHelloReply({
+  required GameSyncMessage hello,
+  required String? hostPin,
+  required String? requiredAppVersion,
+}) {
+  if (!isValidGameSyncPin(hello.pin) || hello.pin != hostPin) {
+    return const GameSyncMessage(
+      type: GameSyncMessageType.reject,
+      reason: gameSyncRejectWrongPin,
+    );
+  }
+  if (!gameSyncAppVersionsMatch(requiredAppVersion, hello.appVersion)) {
+    return const GameSyncMessage(
+      type: GameSyncMessageType.reject,
+      reason: gameSyncRejectVersionMismatch,
+    );
+  }
+  return GameSyncMessage(
+    type: GameSyncMessageType.welcome,
+    appVersion: requiredAppVersion,
+  );
+}

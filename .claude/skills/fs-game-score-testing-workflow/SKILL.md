@@ -107,6 +107,8 @@ gameSyncTransportFactoryProvider.overrideWith(
 
 `FakeGameSyncTransport` — `lib/sync/fake_game_sync_transport.dart`. Toggle `pinAccepted`, `appVersionAccepted`, `expectedHostAppVersion`.
 
+Host side: override `gameSyncHostBackendProvider` with a fake that records `start` / `broadcast` / `stop` (see `test/game_sync_host_provider_test.dart`). Host hello admission is the pure `gameSyncHelloReply()` — unit-test it directly.
+
 Details: **`fs-game-score-live-sync`**, [docs/Game-Sync.md](../../../docs/Game-Sync.md).
 
 ---

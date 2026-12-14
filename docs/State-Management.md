@@ -315,6 +315,7 @@ Detailed design, handshake, and validation: **[Game-Sync.md](Game-Sync.md)**. Ar
 | `gameSyncHostProvider`             | Host session (PIN, `wsUrl`, revision). Reads `gameNotifierProvider` / `playersNotifierProvider`, pushes `GameSyncSnapshot` over LAN when scores change.        |
 | `gameSyncSpectatorProvider`        | Spectator connection + **mirrored** `Game` / `Players` (not persisted). `connect()` returns `GameSyncConnectResult` and creates a fresh transport per attempt. |
 | `gameSyncTransportFactoryProvider` | `GameSyncTransport Function()`; override in tests with `() => FakeGameSyncTransport`.                                                                          |
+| `gameSyncHostBackendProvider`      | Host LAN start / broadcast / stop; override in tests with a recording fake.                                                                                    |
 
 Host and spectator **do not** share a single notifier. The host owns authoritative state in the normal game providers; the spectator only reflects wire snapshots.
 
