@@ -82,8 +82,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tricksTakenLabel => 'Tricks taken';
 
   @override
-  String get bidTricksZeroBidNote =>
-      'Bidding 0 and taking 0 tricks scores 0 points for now — a known limitation.';
+  String get bidFieldSemanticsLabel => 'Number of tricks bid';
+
+  @override
+  String get tricksTakenFieldSemanticsLabel => 'Number of tricks taken';
 
   @override
   String playerLeaderLabel(int playerNumber) {

@@ -89,6 +89,7 @@ _(The `PlayerRoundCell` serves as the score table cells — see below.)_
 | Cell `InkWell` (`Semantics` wrapper) | `p{N}_game_cell`   | `'Player {N} name and total score'` (`button: true`) |
 | Player name `Text`                   | `p{N}_name`        | `'Player name {N}'` (via `semanticsLabel`)           |
 | Total score `Text`                   | `p{N}_total_score` | `'Player total score {N}'` (via `semanticsLabel`)    |
+| Leader `Icon` (Golf, Hearts)         | —                  | `'Player {N} is leading'` (via `semanticLabel`)      |
 
 ## Player Name Field
 
@@ -139,3 +140,12 @@ _(The `PlayerRoundCell` serves as the score table cells — see below.)_
 | Delayed Action `Checkbox`    | `mb_delayed_action_checkbox` | `'Delayed Action Bonus'`                   |
 | Safe Trip `Checkbox`         | `mb_safe_trip_checkbox`      | `'Safe Trip Bonus'`                        |
 | Shut Out `Checkbox`          | `mb_shut_out_checkbox`       | `'Shut Out Bonus'`                         |
+
+## Bid/Tricks Round Panel
+
+Shown in the Player Round Modal for Oh Hell and Wizard.
+
+| Widget                   | Key               | Semantics Label                                      |
+| ------------------------ | ----------------- | ---------------------------------------------------- |
+| Bid `TextField`          | `bt_bid_field`    | `'Number of tricks bid'` (via `Semantics` wrapper)   |
+| Tricks taken `TextField` | `bt_tricks_field` | `'Number of tricks taken'` (via `Semantics` wrapper) |

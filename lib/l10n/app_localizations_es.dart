@@ -82,8 +82,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tricksTakenLabel => 'Bazas ganadas';
 
   @override
-  String get bidTricksZeroBidNote =>
-      'Apostar 0 y ganar 0 bazas suma 0 puntos por ahora — una limitación conocida.';
+  String get bidFieldSemanticsLabel => 'Número de bazas apostadas';
+
+  @override
+  String get tricksTakenFieldSemanticsLabel => 'Número de bazas ganadas';
 
   @override
   String playerLeaderLabel(int playerNumber) {

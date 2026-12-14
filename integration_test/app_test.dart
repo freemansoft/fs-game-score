@@ -1746,4 +1746,99 @@ void main() {
     // Total re-computes with the edited round: 12 + 13 + 11 = 36.
     expect(cellText(PlayerGameCell.totalScoreKey(0)), '36');
   });
+
+  testWidgets(
+    'Wizard bid/tricks editor: bid-only, clearing, and a made zero bid',
+    (tester) async {
+      await launchAppOnSplash(tester);
+
+      // Scroll the long mode dropdown to Wizard and select it.
+      await tester.tap(find.byKey(SplashScreen.gameModeDropdownKey));
+      await tester.pumpAndSettle();
+      final wizardItem = find.text('Wizard', skipOffstage: false).last;
+      await tester.dragUntilVisible(
+        wizardItem,
+        find.byType(Scrollable).last,
+        const Offset(0, -200),
+        maxIteration: 50,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(wizardItem);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(SplashScreen.continueButtonKey));
+      await waitForScoreTable(tester);
+
+      Future<void> openRound(int p, int r) async {
+        await tester.tap(find.byKey(PlayerRoundCell.scoreKey(p, r)));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> closeModal() async {
+        await tester.tapAt(
+          tester.getTopLeft(find.byType(Phase10App)).translate(5, 5),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> typeInto(Key key, String text) async {
+        await tester.enterText(find.byKey(key), text);
+        await tester.pumpAndSettle();
+      }
+
+      String fieldText(Key key) =>
+          tester.widget<TextField>(find.byKey(key)).controller!.text;
+      String cellText(Key key) =>
+          (tester.widget(find.byKey(key)) as Text).data!;
+
+      // Opening and closing an untouched round leaves it unscored.
+      await openRound(0, 2);
+      expect(fieldText(BidTricksRoundPanel.bidFieldKey), isEmpty);
+      expect(fieldText(BidTricksRoundPanel.tricksFieldKey), isEmpty);
+      await closeModal();
+      expect(cellText(PlayerRoundCell.scoreKey(0, 2)), '---');
+
+      // A bid on its own is kept but does not score the round yet.
+      await openRound(0, 0);
+      await typeInto(BidTricksRoundPanel.bidFieldKey, '3');
+      await closeModal();
+      expect(cellText(PlayerRoundCell.scoreKey(0, 0)), '---');
+      expect(cellText(PlayerGameCell.totalScoreKey(0)), '0');
+
+      // Adding the tricks later scores it: exact bid 3 -> 20 + 30 = 50.
+      await openRound(0, 0);
+      expect(fieldText(BidTricksRoundPanel.bidFieldKey), '3');
+      await typeInto(BidTricksRoundPanel.tricksFieldKey, '3');
+      await closeModal();
+      expect(cellText(PlayerRoundCell.scoreKey(0, 0)), '50');
+      expect(cellText(PlayerGameCell.totalScoreKey(0)), '50');
+
+      // Clearing the tricks returns the round to not played.
+      await openRound(0, 0);
+      await typeInto(BidTricksRoundPanel.tricksFieldKey, '');
+      await closeModal();
+      expect(cellText(PlayerRoundCell.scoreKey(0, 0)), '---');
+      expect(cellText(PlayerGameCell.totalScoreKey(0)), '0');
+
+      // A made zero bid (bid 0, 0 tricks) scores 20 (D1).
+      await openRound(0, 1);
+      await typeInto(BidTricksRoundPanel.bidFieldKey, '0');
+      await typeInto(BidTricksRoundPanel.tricksFieldKey, '0');
+      await closeModal();
+      expect(cellText(PlayerRoundCell.scoreKey(0, 1)), '20');
+      expect(cellText(PlayerGameCell.totalScoreKey(0)), '20');
+
+      // Clearing the bid also returns the round to not played, and the
+      // tricks value is kept for when a bid is entered again.
+      await openRound(0, 1);
+      await typeInto(BidTricksRoundPanel.bidFieldKey, '');
+      await closeModal();
+      expect(cellText(PlayerRoundCell.scoreKey(0, 1)), '---');
+      expect(cellText(PlayerGameCell.totalScoreKey(0)), '0');
+      await openRound(0, 1);
+      expect(fieldText(BidTricksRoundPanel.bidFieldKey), isEmpty);
+      expect(fieldText(BidTricksRoundPanel.tricksFieldKey), '0');
+      await closeModal();
+    },
+  );
 }

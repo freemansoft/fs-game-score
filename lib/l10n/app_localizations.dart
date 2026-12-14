@@ -235,11 +235,17 @@ abstract class AppLocalizations {
   /// **'Tricks taken'**
   String get tricksTakenLabel;
 
-  /// Note on the bid/tricks round editor explaining that a made zero-bid is not yet scored
+  /// Screen-reader label for the bid input in the bid/tricks round editor
   ///
   /// In en, this message translates to:
-  /// **'Bidding 0 and taking 0 tricks scores 0 points for now — a known limitation.'**
-  String get bidTricksZeroBidNote;
+  /// **'Number of tricks bid'**
+  String get bidFieldSemanticsLabel;
+
+  /// Screen-reader label for the tricks-taken input in the bid/tricks round editor
+  ///
+  /// In en, this message translates to:
+  /// **'Number of tricks taken'**
+  String get tricksTakenFieldSemanticsLabel;
 
   /// Screen-reader label announced on the leading player's total cell
   ///
