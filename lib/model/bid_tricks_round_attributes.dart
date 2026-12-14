@@ -1,21 +1,30 @@
 import 'package:fs_score_card/model/game_rules.dart';
 
 /// Per-round inputs for a bid/tricks trick-taking game (Oh Hell, Wizard).
+///
+/// `null` means the value has not been entered, which is distinct from a
+/// typed `0` (a zero bid or zero tricks). A round is scored only once both
+/// values are entered; see [isComplete].
 class BidTricksRoundAttributes {
-  new({this.bid = 0, this.tricksTaken = 0});
+  new({this.bid, this.tricksTaken});
 
   factory fromJson(Map<String, dynamic> json) {
     return BidTricksRoundAttributes(
-      bid: (json['bid'] as num?)?.toInt() ?? 0,
-      tricksTaken: (json['tricksTaken'] as num?)?.toInt() ?? 0,
+      bid: (json['bid'] as num?)?.toInt(),
+      tricksTaken: (json['tricksTaken'] as num?)?.toInt(),
     );
   }
 
-  final int bid;
-  final int tricksTaken;
+  final int? bid;
+  final int? tricksTaken;
+
+  /// True when both the bid and the tricks taken have been entered.
+  bool get isComplete => bid != null && tricksTaken != null;
 
   Map<String, dynamic> toJson() => {'bid': bid, 'tricksTaken': tricksTaken};
 
+  /// Copies these attributes. Pass `null` explicitly through the constructor
+  /// to clear a value; `copyWith` keeps the existing value for omitted ones.
   BidTricksRoundAttributes copyWith({int? bid, int? tricksTaken}) {
     return BidTricksRoundAttributes(
       bid: bid ?? this.bid,
@@ -41,4 +50,16 @@ int bidTricksScore(
       exact ? 20 + 10 * bid : -10 * (bid - tricksTaken).abs(),
     RoundInput.typedScore || RoundInput.calculatedFrenchDriving => 0,
   };
+}
+
+/// Round score for [attributes], or `null` while the bid or the tricks taken
+/// is still unentered, so a partly entered round shows as not played.
+int? bidTricksRoundScore(
+  RoundInput input,
+  BidTricksRoundAttributes attributes,
+) {
+  final bid = attributes.bid;
+  final tricksTaken = attributes.tricksTaken;
+  if (bid == null || tricksTaken == null) return null;
+  return bidTricksScore(input, bid: bid, tricksTaken: tricksTaken);
 }

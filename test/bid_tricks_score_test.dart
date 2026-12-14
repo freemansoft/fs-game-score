@@ -61,10 +61,11 @@ void main() {
       expect(restored.tricksTaken, 2);
     });
 
-    test('fromJson defaults missing fields to 0', () {
+    test('fromJson leaves missing fields unentered (null)', () {
       final restored = BidTricksRoundAttributes.fromJson(<String, dynamic>{});
-      expect(restored.bid, 0);
-      expect(restored.tricksTaken, 0);
+      expect(restored.bid, isNull);
+      expect(restored.tricksTaken, isNull);
+      expect(restored.isComplete, isFalse);
     });
   });
 }

@@ -180,13 +180,11 @@ class PlayersNotifier extends Notifier<Players> {
     final player = state.players[playerIdx].copyWith();
     player.bidTricksAttributes[round] = attributes;
     final rules = ref.read(gameNotifierProvider).configuration.rules;
+    // Null until both the bid and the tricks taken are entered, so clearing
+    // either field returns the round to "not played".
     player.scores.setScore(
       round,
-      bidTricksScore(
-        rules.roundInput,
-        bid: attributes.bid,
-        tricksTaken: attributes.tricksTaken,
-      ),
+      bidTricksRoundScore(rules.roundInput, attributes),
     );
     state = state.withPlayer(player, playerIdx);
     _requestPersist();
