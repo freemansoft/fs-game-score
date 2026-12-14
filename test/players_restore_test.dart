@@ -1,9 +1,14 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fs_score_card/data/game_repository.dart';
 import 'package:fs_score_card/data/players_repository.dart';
 import 'package:fs_score_card/model/game.dart';
 import 'package:fs_score_card/model/players.dart';
+import 'package:fs_score_card/provider/game_provider.dart';
 import 'package:fs_score_card/provider/players_provider.dart';
+import 'package:fs_score_card/provider/prefs_provider.dart';
 import 'package:fs_score_card/router/app_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -120,6 +125,74 @@ void main() {
           .savePlayers(Players(numPlayers: 2, maxRounds: 5));
 
       expect(initialLocation(prefs), '/');
+    });
+  });
+
+  group('notifier restore of new 2.1 modes', () {
+    test('restores a Wizard save that predates bidTricksAttributes', () async {
+      // A 2.0-shaped players save: no bidTricksAttributes key per player.
+      final players = Players(numPlayers: 2, maxRounds: 3);
+      players[0].scores.setScore(0, 30);
+      players[1].scores.setScore(0, -10);
+      final legacyPlayers = (jsonDecode(players.toJson()) as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .map((p) => p..remove('bidTricksAttributes'))
+          .toList();
+
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      await GameRepository(prefs).saveGame(
+        Game(
+          configuration: GameConfiguration(
+            numPlayers: 2,
+            maxRounds: 3,
+            gameMode: GameMode.wizard,
+          ),
+        ),
+      );
+      await prefs.setString('players_state', jsonEncode(legacyPlayers));
+
+      final container = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      );
+      addTearDown(container.dispose);
+
+      final game = container.read(gameNotifierProvider);
+      expect(game.configuration.gameMode, GameMode.wizard);
+      final restored = container.read(playersNotifierProvider);
+      expect(restored[0].scores.getScore(0), 30);
+      expect(restored[1].scores.getScore(0), -10);
+      // Missing attributes are padded as "not entered" for every round.
+      expect(restored[0].bidTricksAttributes.length, 3);
+      expect(restored[0].bidTricksAttributes[0].bid, isNull);
+      expect(restored[0].bidTricksAttributes[0].tricksTaken, isNull);
+    });
+
+    test('restores a Golf game with its 9-round board', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final config = GameConfiguration(
+        numPlayers: 3,
+        maxRounds: 9,
+        gameMode: GameMode.golf,
+      );
+      final players = Players(numPlayers: 3, maxRounds: 9);
+      players[2].scores.setScore(8, 4);
+      await GameRepository(prefs).saveGame(Game(configuration: config));
+      await PlayersRepository(prefs).savePlayers(players);
+
+      final container = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(gameNotifierProvider).configuration.gameMode,
+        GameMode.golf,
+      );
+      final restored = container.read(playersNotifierProvider);
+      expect(restored[2].scores.roundScores.length, 9);
+      expect(restored[2].scores.getScore(8), 4);
     });
   });
 }
