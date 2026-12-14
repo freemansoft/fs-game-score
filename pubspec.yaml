@@ -149,13 +149,13 @@ flutter_launcher_icons:
 # Replaces the template's 1x1 transparent iOS LaunchImage placeholder.
 # The background matches the blue at the edges of the full-bleed icon.
 flutter_native_splash:
-  color: "#2D43AF"
+  color: "#111B40"
   image: "assets/logos/flutter-phone-score.png"
   android: true
   ios: true
   web: false
   android_12:
-    color: "#2D43AF"
+    color: "#111B40"
     image: "assets/logos/flutter-phone-score.png"
 
 msix_config:
