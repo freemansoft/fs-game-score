@@ -52,7 +52,7 @@ import 'app_test_helpers.dart';
 ///   08-player-editor          Phase 10 player name / phases editor
 ///   09-live-share-host        Live share host dialog (iOS / Android only)
 ///
-/// Pass `--dart-define=SCREENSHOT_TARGET=mac` to render the 2560×1600 Mac
+/// Pass `--dart-define=SCREENSHOT_TARGET=mac` to render the 1280×800 Mac
 /// size; any other value (the default `ios`) uses the simulator's own screen.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -395,10 +395,10 @@ class _Screenshots {
     view.viewInsets = FakeViewPadding.zero;
 
     if (layout == _Layout.mac) {
-      // 1280×800 points at 2×: the 2560×1600 Mac App Store size.
+      // 1280×800 at 1×: the Mac App Store size this project uploads.
       view
-        ..devicePixelRatio = 2
-        ..physicalSize = const Size(2560, 1600)
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(1280, 800)
         ..padding = FakeViewPadding.zero
         ..viewPadding = FakeViewPadding.zero;
       return;

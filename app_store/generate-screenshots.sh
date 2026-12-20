@@ -5,7 +5,7 @@
 # and writes PNGs to app_store/<platform>/generated/:
 #   iphone  iPhone 14 Plus simulator (6.5" display)   1284x2778 / 2778x1284
 #   ipad    iPad Air 13-inch (M3) simulator (13")      2048x2732 / 2732x2048
-#   macos   macOS desktop                               2560x1600
+#   macos   macOS desktop                               1280x800
 #
 # Usage (macOS host, from anywhere in the repo):
 #   bash app_store/generate-screenshots.sh            # all platforms

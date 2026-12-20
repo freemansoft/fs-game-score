@@ -18,7 +18,7 @@ banner, to `<platform>/generated/`:
 | -------- | -------------------------------- | ------------------------- |
 | iPhone   | iPhone 14 Plus simulator (6.5")  | 1284x2778 and 2778x1284   |
 | iPad     | iPad Air 13-inch (M3) simulator  | 2048x2732 and 2732x2048   |
-| macOS    | macOS desktop                    | 2560x1600                 |
+| macOS    | macOS desktop                    | 1280x800                  |
 
 Screens, numbered in suggested App Store order:
 
