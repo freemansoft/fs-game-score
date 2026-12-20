@@ -20,6 +20,25 @@ banner, to `<platform>/generated/`:
 | iPad     | iPad Air 13-inch (M3) simulator  | 2048x2732 and 2732x2048   |
 | macOS    | macOS desktop                    | 2560x1600                 |
 
+Screens, numbered in suggested App Store order:
+
+1. `01-start`: start screen with Wizard selected
+2. `02-game-modes`: game mode list open (iPhone landscape shows the first 7 of
+   12; every other size shows all 12)
+3. `03-scores`: general scoring table
+4. `04-wizard-editor`: Wizard bid/tricks round editor
+5. `05-wizard-scores`: Wizard score table
+6. `06-phase10-editor`: Phase 10 round editor (score and phase)
+7. `07-french-driving-editor`: Mille Bornes (French Driving) round editor
+8. `08-player-editor`: Phase 10 player name and phases editor
+9. `09-live-share-host`: Live share host dialog (iPhone and iPad only; the
+   session is simulated, so no server or LAN advertising is started)
+
+The Live share observer screen needs a second device connected to a host, so it
+is not generated: keep `LiveShare Observer Portrait Light.png` in the `iphone`
+and `ipad` folders as the 10th screenshot (App Store Connect allows 10 per
+device size).
+
 Missing simulators are created automatically. Landscape images are rendered at
 the landscape size, so no simulator rotation is needed. Images show the app
 only, without the iOS status bar. To change what is shown, edit the screenshot
