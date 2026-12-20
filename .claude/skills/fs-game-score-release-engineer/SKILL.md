@@ -132,7 +132,7 @@ and Windows MSIX/exe is manual (no publish script).
 ## Apple App Store screenshots
 
 App Store Connect requires screenshots per form factor, light and dark where
-applicable. See [App Store Screen Shot Recommendations](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) Reference sizes and simulators down below. Screen shots can be taken on the Mac with `File -> Save Screen` in the simulator menu
+applicable. See [App Store Screen Shot Recommendations](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) Reference sizes and simulators down below. Generate them with `bash app_store/generate-screenshots.sh` (see [app_store/README.md](../../../app_store/README.md#generating-screenshots)): it writes store-sized PNGs for iPhone 6.5", iPad 13" and macOS to `app_store/<platform>/generated/` with no debug banner. For a screen the script does not cover, use `File -> Save Screen` in the simulator menu
 
 Simulators can't run in release mode so disable the debug mode banner when running in development mode `debugShowCheckedModeBanner: false` in [main.dart](../../../lib/main.dart)
 
