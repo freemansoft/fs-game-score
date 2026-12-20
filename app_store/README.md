@@ -6,6 +6,25 @@ This directory should contain information used to support the app store informat
 
 [developer app store connect screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
 
+### Generating screenshots
+
+Run `bash app_store/generate-screenshots.sh` on a macOS host (or pass any of
+`iphone ipad macos`). It drives
+[app_store_screenshots_test.dart](../integration_test/app_store_screenshots_test.dart)
+with `flutter drive` and writes store-sized PNGs, light theme with no debug
+banner, to `<platform>/generated/`:
+
+| Platform | Device                           | Sizes                     |
+| -------- | -------------------------------- | ------------------------- |
+| iPhone   | iPhone 14 Plus simulator (6.5")  | 1284x2778 and 2778x1284   |
+| iPad     | iPad Air 13-inch (M3) simulator  | 2048x2732 and 2732x2048   |
+| macOS    | macOS desktop                    | 2560x1600                 |
+
+Missing simulators are created automatically. Landscape images are rendered at
+the landscape size, so no simulator rotation is needed. Images show the app
+only, without the iOS status bar. To change what is shown, edit the screenshot
+test.
+
 ### IPhone
 
 Requires 6.5" display.  Screen shots taken of simulator with iphone 13 Pro Max.
